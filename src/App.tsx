@@ -8,8 +8,10 @@ import Lenis from 'lenis';
 import { LanguageCode } from './types';
 import { getTranslation } from './data/translations';
 import { isRtlLanguage } from './data/languages';
+import { DiwaliTopBar } from './components/DiwaliTopBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { DiwaliSpecialSection } from './components/DiwaliSpecialSection';
 import { ClientMarquee } from './components/ClientMarquee';
 import { ServicesSection } from './components/ServicesSection';
 import { CaseStudyShowcase } from './components/CaseStudyShowcase';
@@ -97,6 +99,9 @@ export default function App() {
       {/* 1. Preloader Screen on White */}
       {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
 
+      {/* 1. Top Shubh Diwali Announcement Banner */}
+      <DiwaliTopBar />
+
       {/* 2. Top Scroll Progress Bar */}
       <ScrollProgressBar />
 
@@ -115,6 +120,9 @@ export default function App() {
       <main className="flex-1 bg-white">
         {/* 1. Hero Section matching reference image */}
         <Hero t={t} />
+
+        {/* 1.5 Shubh Diwali Special Festival Offers & Dhamaka Packages */}
+        <DiwaliSpecialSection t={t} />
 
         {/* 2. Scaled Brands & Verified Track Marquee */}
         <ClientMarquee />
