@@ -57,11 +57,11 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', showTag
 
       {/* Brand Text */}
       <div className="flex flex-col">
-        <span className={`font-display font-extrabold tracking-tight text-white ${textSizes[size]}`}>
+        <span className={`font-display font-extrabold tracking-tight text-slate-900 ${textSizes[size]}`}>
           Click<span className="text-orange-500">Craft</span>
         </span>
         {showTagline && (
-          <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-400">
+          <span className="text-[10px] uppercase font-semibold tracking-wider text-slate-500">
             Digital Agency · Jhunjhunu
           </span>
         )}

@@ -36,14 +36,17 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Select Language"
-        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 bg-white hover:bg-stone-50 border border-stone-300 rounded-full transition-colors cursor-pointer shadow-sm focus-visible:ring-2 focus-visible:ring-black whitespace-nowrap"
+        className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 bg-white hover:bg-stone-50 border border-stone-300 rounded-full transition-colors cursor-pointer shadow-sm focus-visible:ring-2 focus-visible:ring-black whitespace-nowrap"
       >
         <span className="text-sm" aria-hidden="true">{selectedInfo.flag}</span>
-        <Globe className="w-3.5 h-3.5 text-blue-600" />
-        <span className="font-semibold text-slate-900">
+        <Globe className="w-3.5 h-3.5 text-blue-600 hidden min-[400px]:inline-block" />
+        <span className="font-semibold text-slate-900 hidden sm:inline">
           {compact ? selectedInfo.code.toUpperCase() : selectedInfo.nativeLabel}
         </span>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <span className="font-semibold text-slate-900 sm:hidden">
+          {selectedInfo.code.toUpperCase()}
+        </span>
+        <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (

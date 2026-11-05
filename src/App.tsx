@@ -12,6 +12,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ClientMarquee } from './components/ClientMarquee';
 import { ServicesSection } from './components/ServicesSection';
+import { CaseStudyShowcase } from './components/CaseStudyShowcase';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { AboutMission } from './components/AboutMission';
 import { TestimonialsSection } from './components/TestimonialsSection';
@@ -123,6 +124,9 @@ export default function App() {
           t={t}
           onSelectServiceForForm={handleSelectServiceForForm}
         />
+
+        {/* 3.5 Proven Campaign Results & Live Case Studies (EdTech, Jewellery, Bangles) */}
+        <CaseStudyShowcase t={t} />
 
         {/* 4. Why Choose Us with Interactive Before/After Comparison Slider */}
         <WhyChooseUs t={t} />
