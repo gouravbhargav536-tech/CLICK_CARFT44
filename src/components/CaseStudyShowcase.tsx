@@ -60,42 +60,42 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
       id: 'luxury-jewellery-store',
       category: 'jewellery',
       categoryLabel: 'Luxury Jewellery Store',
-      title: 'Bridal Gold & Kundan Jewellery E-Commerce Growth',
-      clientName: 'Royal Marwar Jewellery Store',
+      title: '1 Month Full Package: ज्वेलरी में More Customers',
+      clientName: 'Royal Marwar & Kundan Jewellery Store',
       location: 'Rajasthan & Pan-India',
-      image: 'https://i.postimg.cc/Dzx7Jf3z/image-20261105-095643.jpg',
+      image: 'https://i.postimg.cc/kX4WV50g/image-20261106-104139.jpg',
       fallbackImage: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=800&q=80',
       metrics: [
         { label: 'Return On Ad Spend', value: '5.2x ROAS' },
         { label: 'Monthly Sales', value: '₹12.4 Lakhs' },
         { label: 'Store Visits', value: '8,500+ Visits' },
       ],
-      summary: 'High-ticket bridal collection video showcases & Instagram catalog ads targeting high-income wedding households across India and NRI buyers.',
+      summary: '1 Month Full Growth Package with high-ticket bridal Kundan video reels & Instagram catalog ads targeting high-income households across India and NRI buyers.',
       highlights: [
         'Cinematic 4K reel ads displaying Kundan, Polki & Gold necklace sets',
-        'High-net-worth (HNW) interest targeting: Luxury goods, wedding planning',
+        '30-Day Full Ad Campaign Management & Pixel CAPI Retargeting',
         'Direct VIP WhatsApp consultation booking for customized bridal sets',
         'Retargeting website visitors with exclusive festive discounts'
       ],
       audienceTargeting: 'Women (Ages 22-48), Newly Engaged Couples, High Household Income, Luxury Shopping Enthusiasts.',
       adSpendROI: '₹40,000 Ad Spend resulted in ₹2,08,000 direct e-commerce sales + 15 in-store bridal purchases.',
-      whatsappMessage: 'Hi Amerjeet! I want high-converting Meta ads for my Jewellery Store. Please share details.'
+      whatsappMessage: 'Hi Amerjeet! मुझे अपनी ज्वेलरी शॉप/स्टोर के लिए 1 Month Full Package (More Customers) चाहिए। कृपया प्लान डिटेल्स शेयर करें।'
     },
     {
       id: 'bangles-handicrafts-store',
       category: 'bangles',
       categoryLabel: 'Bangles & Ethnic Fashion',
-      title: 'Direct-to-Consumer Handmade Bangles & Saree Store',
+      title: 'इस धनतेरस, सिर्फ चूड़ियाँ नहीं - अपना BRAND बेचो',
       clientName: 'Craft Bangle Store & Ethnic Wear',
       location: 'Rajasthan, Gujarat & Maharashtra',
-      image: 'https://kommodo.ai/i/lTTNkLfsSbUbOyZJpJOX',
+      image: 'https://i.postimg.cc/1zC810zc/image-20261106-103739.jpg',
       fallbackImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
       metrics: [
         { label: 'Daily Orders', value: '24+ Orders/Day' },
         { label: 'Customer Acquisition', value: '₹42 / Order' },
         { label: 'WhatsApp Enquiries', value: '3,200+ Chats' },
       ],
-      summary: 'Direct Click-to-WhatsApp ad funnels for authentic Rajasthani lacquer bangles, bridal velvet bangles, and festive saree combos.',
+      summary: 'Dhanteras & Festive brand package transforming local bangle shops into Pan-India D2C brands with Click-to-WhatsApp catalog sales.',
       highlights: [
         'Carousel ads displaying color matching bangles with festive outfits',
         'Seamless 1-click WhatsApp order placement with Cash-on-Delivery options',
@@ -104,7 +104,7 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
       ],
       audienceTargeting: 'Women (Ages 18-50), Festive Shoppers, Ethnic Wear Buyers, Indian Craft Enthusiasts.',
       adSpendROI: '₹12,000 Ad Budget generated 3,200+ WhatsApp conversations & 360+ fulfilled orders.',
-      whatsappMessage: 'Hi Amerjeet! I run a Bangle / Ethnic wear store. I want to launch Click-to-WhatsApp ads for my products.'
+      whatsappMessage: 'Hi Amerjeet! मुझे धनतेरस स्पेशल पैकेज ("इस धनतेरस, सिर्फ चूड़ियाँ नहीं - अपना BRAND बेचो") की पूरी डिटेल्स चाहिए।'
     }
   ];
 
@@ -113,7 +113,7 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
     : caseStudies.filter(s => s.category === activeTab);
 
   const getWhatsAppLink = (message: string) => {
-    return `https://wa.me/918058165241?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/919376124893?text=${encodeURIComponent(message)}`;
   };
 
   return (
@@ -372,7 +372,7 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
                     className="inline-flex items-center gap-2 px-5 py-3 text-xs font-black text-slate-900 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-full transition-all shrink-0 shadow-lg hover:scale-105"
                   >
                     <MessageCircle className="w-4 h-4 fill-white" />
-                    <span>Chat on WhatsApp (+91 8058165241)</span>
+                    <span>Chat on WhatsApp (+91 9376124893)</span>
                   </a>
                 </div>
               </div>

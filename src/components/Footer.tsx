@@ -142,7 +142,7 @@ export const Footer: React.FC<FooterProps> = ({ t, onOpenDeployGuide }) => {
 
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-orange-600 shrink-0" />
-                <a href="tel:+918058165241" className="text-black font-bold hover:text-orange-600 tabular-nums">
+                <a href="tel:+919376124893" className="text-black font-bold hover:text-orange-600 tabular-nums">
                   {t.footer.phone}
                 </a>
               </div>

@@ -231,7 +231,7 @@ export const en: TranslationSchema = {
     successMessage:
       'Thank you! Amerjeet Kumar and the ClickCraft team have received your request. We will review your business requirements and message you on WhatsApp shortly.',
     whatsappDirectBtn: 'Message Directly on WhatsApp',
-    callDirectBtn: 'Call +91 8058165241',
+    callDirectBtn: 'Call +91 9376124893',
     submitAnotherBtn: 'Submit Another Inquiry',
     privacyNote: '🔒 Your data is 100% confidential. No spam, ever.',
   },
@@ -246,7 +246,7 @@ export const en: TranslationSchema = {
     servicesTitle: 'Core Capabilities',
     contactTitle: 'Direct Office Contact',
     location: 'Jhunjhunu, Rajasthan, 333001, India',
-    phone: '+91 8058165241',
+    phone: '+91 9376124893',
     servingNote: 'Serving clients in Jhunjhunu, Jaipur, Delhi-NCR, across India, and globally.',
     rights: 'All rights reserved.',
     netlifyBadge: 'Production Ready on Netlify',

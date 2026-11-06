@@ -16,7 +16,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onSelectDoneForY
     const text = encodeURIComponent(
       `Hi ClickCraft Team! I want to subscribe to the ${planName} Plan (₹${price}/mo with ${credits} Credits). Please share UPI payment details and activate my account.`
     );
-    window.open(`https://wa.me/918058165241?text=${text}`, '_blank');
+    window.open(`https://wa.me/919376124893?text=${text}`, '_blank');
   };
 
   return (
@@ -197,13 +197,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onSelectDoneForY
               </button>
 
               <a
-                href="https://wa.me/918058165241?text=Hi%20Amerjeet%20Ji,%20I%20am%20interested%20in%20your%20'Done%20For%20You'%20Meta%20Ads%20Agency%20Service."
+                href="https://wa.me/919376124893?text=Hi%20Amerjeet%20Ji,%20I%20am%20interested%20in%20your%20'Done%20For%20You'%20Meta%20Ads%20Agency%20Service."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold text-xs text-white bg-[#25D366] hover:bg-[#20ba59] transition-all cursor-pointer shadow-md"
               >
                 <WhatsAppIcon size={16} colored={false} />
-                <span>Chat on WhatsApp: +91 8058165241</span>
+                <span>Chat on WhatsApp: +91 9376124893</span>
               </a>
             </div>
           </div>
@@ -229,15 +229,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onSelectDoneForY
             <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
               <p className="text-[11px] text-slate-400">Official ClickCraft UPI Number:</p>
               <p className="text-base font-mono font-bold text-orange-400 tabular-nums">
-                +91 8058165241
+                +91 9376124893
               </p>
-              <p className="text-[11px] text-slate-400">UPI ID: 8058165241@upi</p>
+              <p className="text-[11px] text-slate-400">UPI ID: 9376124893@upi</p>
               <p className="text-[11px] text-emerald-400 font-semibold">Account Name: Amerjeet Kumar / ClickCraft</p>
             </div>
 
             <div className="pt-2 flex flex-col gap-2">
               <a
-                href="https://wa.me/918058165241?text=Hi%20ClickCraft%20Team!%20I%20have%20completed%20the%20UPI%20payment%20for%20my%20plan.%20Sharing%20screenshot%20now."
+                href="https://wa.me/919376124893?text=Hi%20ClickCraft%20Team!%20I%20have%20completed%20the%20UPI%20payment%20for%20my%20plan.%20Sharing%20screenshot%20now."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-md"

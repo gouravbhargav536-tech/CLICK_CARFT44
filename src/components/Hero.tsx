@@ -132,7 +132,7 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
 
               {/* Secondary Real WhatsApp Pill Button */}
               <MagneticButton
-                href="https://wa.me/918058165241?text=Hi%20ClickCraft%20Team,%20I%20am%20interested%20in%20scaling%20my%20business%20with%20Meta%20Ads."
+                href="https://wa.me/919376124893?text=Hi%20ClickCraft%20Team,%20I%20am%20interested%20in%20scaling%20my%20business%20with%20Meta%20Ads."
                 className="w-full sm:w-auto"
               >
                 <span className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4.5 text-base font-bold text-slate-950 bg-white hover:bg-stone-50 border-2 border-stone-300 rounded-full transition-all shadow-md group">

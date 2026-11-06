@@ -347,7 +347,7 @@ export const AIPromptBar: React.FC<AIPromptBarProps> = ({ onPreselectService }) 
 
                       {/* WhatsApp Tap Button Overlay */}
                       <a
-                        href="https://wa.me/918058165241"
+                        href="https://wa.me/919376124893"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-lg"

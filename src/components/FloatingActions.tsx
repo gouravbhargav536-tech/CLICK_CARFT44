@@ -12,7 +12,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ t }) => {
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 pointer-events-none">
       {/* Click to Call Button */}
       <a
-        href="tel:+918058165241"
+        href="tel:+919376124893"
         aria-label={t.floating.callDirect}
         className="pointer-events-auto group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-stone-50 text-slate-900 border-2 border-stone-300 shadow-xl backdrop-blur-md transition-all hover:scale-105 active:scale-95"
       >
@@ -26,7 +26,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ t }) => {
 
       {/* Floating Real WhatsApp Official Button */}
       <a
-        href="https://wa.me/918058165241?text=Hello%20ClickCraft%20Digital%20Agency!%20I%20want%20to%20learn%20more%20about%20your%20services."
+        href="https://wa.me/919376124893?text=Hello%20ClickCraft%20Digital%20Agency!%20I%20want%20to%20learn%20more%20about%20your%20services."
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.floating.chatWhatsApp}

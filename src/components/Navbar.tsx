@@ -57,11 +57,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
 
           <a
-            href="tel:+918058165241"
+            href="tel:+919376124893"
             className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-black bg-stone-50 border border-stone-300 rounded-full hover:bg-stone-100 transition-colors"
           >
             <Phone className="w-3.5 h-3.5 text-orange-600" />
-            <span className="tabular-nums">+91 8058165241</span>
+            <span className="tabular-nums">+91 9376124893</span>
           </a>
 
           {/* Black Pill CTA button matching reference design */}
@@ -103,11 +103,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="pt-2 border-t border-stone-200 flex flex-col gap-2">
             <a
-              href="tel:+918058165241"
+              href="tel:+919376124893"
               className="flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold text-slate-800 bg-stone-100 rounded-full"
             >
               <Phone className="w-4 h-4 text-orange-600" />
-              <span>Call +91 8058165241</span>
+              <span>Call +91 9376124893</span>
             </a>
 
             <button

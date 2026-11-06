@@ -101,7 +101,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ t, preselectedService }) => 
     const text = encodeURIComponent(
       `Hello ClickCraft Agency! My name is ${formData.name || 'Client'}. I am inquiring about: ${formData.service}. Contact: ${formData.whatsapp}. Business Details: ${formData.details || 'Interested in 50% off offer'}`
     );
-    return `https://wa.me/918058165241?text=${text}`;
+    return `https://wa.me/919376124893?text=${text}`;
   };
 
   return (
@@ -149,7 +149,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ t, preselectedService }) => 
                 </a>
 
                 <a
-                  href="tel:+918058165241"
+                  href="tel:+919376124893"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold text-slate-900 bg-white hover:bg-stone-50 border-2 border-stone-300 rounded-full transition-all shadow-sm"
                 >
                   <Phone className="w-4 h-4 text-orange-600" />

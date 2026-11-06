@@ -89,7 +89,7 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ t }) => {
               {/* Direct Connect Buttons */}
               <div className="pt-3 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://wa.me/918058165241?text=Hi%20Amerjeet%20Ji,%20I%20want%20to%20discuss%20scaling%20my%20business%20with%20ClickCraft."
+                  href="https://wa.me/919376124893?text=Hi%20Amerjeet%20Ji,%20I%20want%20to%20discuss%20scaling%20my%20business%20with%20ClickCraft."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-bold text-white bg-[#25D366] hover:bg-[#20ba59] rounded-full shadow-lg transition-all cursor-pointer group"
@@ -101,11 +101,11 @@ export const FounderSection: React.FC<FounderSectionProps> = ({ t }) => {
                 </a>
 
                 <a
-                  href="tel:+918058165241"
+                  href="tel:+919376124893"
                   className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold text-slate-900 bg-white hover:bg-stone-50 border-2 border-stone-300 rounded-full transition-all shadow-sm"
                 >
                   <Phone className="w-4 h-4 text-orange-600" />
-                  <span>+91 8058165241</span>
+                  <span>+91 9376124893</span>
                 </a>
 
                 {/* Social icons */}

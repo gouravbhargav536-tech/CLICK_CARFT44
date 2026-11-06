@@ -71,7 +71,7 @@ export const FAQAccordion: React.FC = () => {
             <p className="text-xs text-slate-400">Speak directly with Amerjeet Kumar on WhatsApp for free advice.</p>
           </div>
           <a
-            href="https://wa.me/918058165241?text=Hello%20Amerjeet%20Ji,%20I%20have%20a%20question%20about%20ClickCraft%20ads%20for%20my%20business."
+            href="https://wa.me/919376124893?text=Hello%20Amerjeet%20Ji,%20I%20have%20a%20question%20about%20ClickCraft%20ads%20for%20my%20business."
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold transition-all shadow-md shrink-0"

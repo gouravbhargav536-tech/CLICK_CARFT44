@@ -24,7 +24,7 @@ export const DiwaliTopBar: React.FC = () => {
             🪔 <span className="font-extrabold text-amber-200">Shubh Diwali Festival Sales Dhamaka!</span> Get <span className="text-amber-300 underline font-black">50% OFF</span> Meta Ads Setup
           </span>
           <a
-            href="https://wa.me/918058165241?text=Hi%20Amerjeet!%20I%20want%20to%20claim%20the%20Diwali%20Special%2050%25%20OFF%20Ad%20Setup%20Offer."
+            href="https://wa.me/919376124893?text=Hi%20Amerjeet!%20I%20want%20to%20claim%20the%20Diwali%20Special%2050%25%20OFF%20Ad%20Setup%20Offer."
             target="_blank"
             rel="noopener noreferrer"
             className="hidden md:inline-flex items-center gap-1 bg-white text-orange-700 hover:bg-amber-100 px-3 py-1 rounded-full text-xs font-black shadow-sm transition-all hover:scale-105 shrink-0"

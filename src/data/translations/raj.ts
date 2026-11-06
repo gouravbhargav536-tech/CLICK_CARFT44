@@ -223,7 +223,7 @@ export const raj: TranslationSchema = {
     successMessage:
       'घणो घणो धन्यवाद! अमरजीत कुमार अर क्लिकक्राफ्ट टीम ने थारी बात मिलगी। म्हे जल्दी ही व्हाट्सएप पे संपर्क करांला।',
     whatsappDirectBtn: 'सीधा व्हाट्सएप पे संदेश भेजो',
-    callDirectBtn: 'फोन लगावो +91 8058165241',
+    callDirectBtn: 'फोन लगावो +91 9376124893',
     submitAnotherBtn: 'दूजो फॉर्म भरो',
     privacyNote: '🔒 थारी जानकारी एकदम सुरक्षित है।',
   },
@@ -238,7 +238,7 @@ export const raj: TranslationSchema = {
     servicesTitle: 'म्हारी सेवावां',
     contactTitle: 'सीधा दफ्तर संपर्क',
     location: 'झुंझुनूं, राजस्थान, 333001, भारत',
-    phone: '+91 8058165241',
+    phone: '+91 9376124893',
     servingNote: 'झुंझुनूं, जयपुर, राजस्थान, दिल्ली अर पूरी दुनिया में सेवारत।',
     rights: 'सर्वाधिकार सुरक्षित।',
     netlifyBadge: 'नेटलिफाई पे होस्टेड',
