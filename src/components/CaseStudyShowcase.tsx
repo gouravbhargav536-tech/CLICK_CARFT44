@@ -191,11 +191,11 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
               className="group bg-white rounded-3xl border border-stone-200 shadow-sm hover:shadow-xl hover:border-orange-300 transition-all duration-300 flex flex-col overflow-hidden"
             >
               {/* Image Preview Container */}
-              <div className="relative h-60 w-full overflow-hidden bg-stone-100">
+              <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden bg-stone-100">
                 <img
                   src={study.image}
                   alt={study.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   onError={(e) => {
                     const target = e.currentTarget;
                     if (target.src !== study.fallbackImage) {
@@ -296,11 +296,11 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
               {/* Modal Body */}
               <div className="p-6 space-y-6">
                 {/* Full Image */}
-                <div className="rounded-2xl overflow-hidden border border-stone-200 max-h-80 bg-stone-100">
+                <div className="rounded-2xl overflow-hidden border border-stone-200 max-h-60 sm:max-h-64 lg:max-h-72 bg-stone-100 flex items-center justify-center">
                   <img
                     src={selectedCaseStudy.image}
                     alt={selectedCaseStudy.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover max-h-60 sm:max-h-64 lg:max-h-72"
                     onError={(e) => {
                       const target = e.currentTarget;
                       if (target.src !== selectedCaseStudy.fallbackImage) {

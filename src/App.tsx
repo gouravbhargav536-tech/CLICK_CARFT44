@@ -95,7 +95,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-clip">
       {/* 1. Preloader Screen on White */}
       {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
 

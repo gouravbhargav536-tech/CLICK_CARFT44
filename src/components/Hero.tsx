@@ -75,49 +75,63 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
             {/* Offer Notice with Diya Icon & Diwali Festive Theme */}
             <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100 border border-amber-300 text-black text-xs sm:text-[13px] font-black tracking-wider w-fit shadow-sm">
               <DiyaIcon size={20} />
-              <span>🪔 SHUBH DIWALI SPECIAL: 50% OFF FESTIVE CAMPAIGN SETUP</span>
+              <span>
+                {t.hero.headlineHighlight === 'Get Real Paying Customers'
+                  ? '🪔 SHUBH DIWALI SPECIAL: 50% OFF FESTIVE CAMPAIGN SETUP'
+                  : t.hero.offerBadge}
+              </span>
             </div>
 
-            {/* Main Headline (Text Style Same-to-Same Like Image) */}
+            {/* Main Headline (Supports all 15 languages + Kinetic English effect) */}
             <div className="space-y-1">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-display font-black tracking-tight text-black leading-[1.08] text-balance">
-                <span className="block">Stop Wasting Money</span>
-                <span className="block">on Empty Likes.</span>
-                <span className="block">
-                  Get Real{' '}
-                  <span className="relative inline-block text-black font-black">
-                    {/* Kinetic Animated Rotating Text */}
-                    <span
-                      key={rotatingIndex}
-                      className="inline-block transition-all duration-500 transform animate-fade-in text-black"
-                    >
-                      {rotatingWords[rotatingIndex]}
+              {t.hero.headlineHighlight === 'Get Real Paying Customers' ? (
+                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-display font-black tracking-tight text-black leading-[1.08] text-balance">
+                  <span className="block">Stop Wasting Money</span>
+                  <span className="block">on Empty Likes.</span>
+                  <span className="block">
+                    Get Real{' '}
+                    <span className="relative inline-block text-black font-black">
+                      {/* Kinetic Animated Rotating Text */}
+                      <span
+                        key={rotatingIndex}
+                        className="inline-block transition-all duration-500 transform animate-fade-in text-black"
+                      >
+                        {rotatingWords[rotatingIndex]}
+                      </span>
+                      {/* Hand-drawn organic highlighter brush stroke underline underneath keyword */}
+                      <svg
+                        className="absolute -bottom-2.5 left-0 w-full h-3.5 text-orange-500 overflow-visible pointer-events-none"
+                        viewBox="0 0 200 14"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M2 9C55 3.5 150 2.5 198 8C140 11.5 60 12.5 10 11"
+                          stroke="#F97316"
+                          strokeWidth="5.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="animate-pulse"
+                        />
+                      </svg>
                     </span>
-                    {/* Hand-drawn organic highlighter brush stroke underline underneath keyword */}
-                    <svg
-                      className="absolute -bottom-2.5 left-0 w-full h-3.5 text-orange-500 overflow-visible pointer-events-none"
-                      viewBox="0 0 200 14"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M2 9C55 3.5 150 2.5 198 8C140 11.5 60 12.5 10 11"
-                        stroke="#F97316"
-                        strokeWidth="5.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="animate-pulse"
-                      />
-                    </svg>
                   </span>
-                </span>
-                <span className="block text-black">Through Targeted Ads.</span>
-              </h1>
+                  <span className="block text-black">Through Targeted Ads.</span>
+                </h1>
+              ) : (
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-black tracking-tight text-black leading-[1.15] text-balance">
+                  <span className="block">{t.hero.headlineStart}</span>
+                  <span className="relative inline-block text-orange-600 font-black my-1">
+                    {t.hero.headlineHighlight}
+                  </span>{' '}
+                  <span className="block text-black">{t.hero.headlineEnd}</span>
+                </h1>
+              )}
             </div>
 
             {/* Subheadline matching reference design */}
             <p className="text-lg sm:text-xl text-slate-800 font-medium leading-relaxed max-w-xl">
-              We build laser-focused Meta Ad campaigns for businesses in Jhunjhunu, India & globally.
+              {t.hero.subheadline}
             </p>
 
             {/* CTA Action Buttons matching reference pill button */}
@@ -125,7 +139,7 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
               {/* Primary Bold Black Pill Button (Direct match to reference design) */}
               <MagneticButton href="#contact" className="w-full sm:w-auto">
                 <span className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4.5 text-base sm:text-lg font-black text-white bg-black hover:bg-slate-900 rounded-full shadow-2xl shadow-slate-900/30 transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer">
-                  <span>Claim 50% Off Offer</span>
+                  <span>{t.hero.ctaPrimary}</span>
                   <ArrowRight className="w-4 h-4 text-orange-400" />
                 </span>
               </MagneticButton>
@@ -158,7 +172,7 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
             <TiltCard glowColor="rgba(249, 115, 22, 0.25)">
               <div className="relative rounded-3xl overflow-hidden border-2 border-black/10 bg-white shadow-2xl shadow-stone-300/40 group">
                 {/* Media Container with imported image asset */}
-                <div className="relative aspect-[16/11] w-full bg-stone-100">
+                <div className="relative aspect-[16/10] max-h-[340px] sm:max-h-[380px] w-full bg-stone-100 overflow-hidden">
                   <img
                     src={agencyHeroImg}
                     alt="ClickCraft Digital Agency live Meta ads performance workspace"
