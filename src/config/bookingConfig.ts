@@ -26,7 +26,7 @@ export interface CustomBookingDetails {
 
 export const BOOKING_CONFIG = {
   // 1) Owner Contact & Branding
-  MY_EMAIL: 'gk4100777@gmail.com',
+  MY_EMAIL: 'clickcraftcraft@gmail.com',
   WHATSAPP_NUMBER: '919376124893', // Country code + number without '+' or spaces
   CONSULTANT_NAME: 'Amerjeet Kumar',
 

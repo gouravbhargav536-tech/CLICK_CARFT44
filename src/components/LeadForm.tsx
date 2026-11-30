@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Send, CheckCircle2, Phone, Zap } from 'lucide-react';
+import { Send, CheckCircle2, Phone, Zap, Mail } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import emailjs from '@emailjs/browser';
 import { TranslationSchema, LeadFormData } from '../types';
+import { BOOKING_CONFIG } from '../config/bookingConfig';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface LeadFormProps {
@@ -57,31 +59,79 @@ export const LeadForm: React.FC<LeadFormProps> = ({ t, preselectedService }) => 
 
     setIsSubmitting(true);
 
-    try {
-      // Post to Netlify forms endpoint
-      await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encodeForNetlify({
-          'form-name': 'clickcraft-contact',
-          ...formData,
-        }),
-      });
+    const {
+      MY_EMAIL,
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      EMAILJS_PUBLIC_KEY,
+    } = BOOKING_CONFIG;
 
-      setIsSubmitting(false);
-      setIsSuccess(true);
-      try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#2563EB', '#F97316', '#D1B455', '#25D366'],
-        });
-      } catch {
-        // Fallback
+    const isEmailJsConfigured =
+      EMAILJS_SERVICE_ID &&
+      !EMAILJS_SERVICE_ID.startsWith('YOUR_') &&
+      EMAILJS_TEMPLATE_ID &&
+      !EMAILJS_TEMPLATE_ID.startsWith('YOUR_') &&
+      EMAILJS_PUBLIC_KEY &&
+      !EMAILJS_PUBLIC_KEY.startsWith('YOUR_');
+
+    try {
+      const requests: Promise<unknown>[] = [
+        // 1. Netlify forms fallback (when hosted on Netlify)
+        fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: encodeForNetlify({
+            'form-name': 'clickcraft-contact',
+            ...formData,
+          }),
+        }).catch(() => null),
+        // 2. Direct email relay to clickcraftcraft@gmail.com
+        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(MY_EMAIL)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            _subject: `New Inquiry: ${formData.service} from ${formData.name.trim()}`,
+            _replyto: formData.email.trim() || undefined,
+            _template: 'table',
+            _captcha: 'false',
+            Name: formData.name.trim(),
+            Email: formData.email.trim() || 'Not provided',
+            WhatsApp: formData.whatsapp.trim(),
+            Service: formData.service,
+            Details: formData.details.trim() || 'None',
+            Submitted_At: new Date().toLocaleString('en-IN'),
+          }),
+        }).catch(() => null),
+      ];
+
+      if (isEmailJsConfigured) {
+        requests.push(
+          emailjs
+            .send(
+              EMAILJS_SERVICE_ID,
+              EMAILJS_TEMPLATE_ID,
+              {
+                to_email: MY_EMAIL,
+                subject: `New Inquiry: ${formData.service} from ${formData.name.trim()}`,
+                from_name: formData.name.trim(),
+                reply_to: formData.email.trim(),
+                name: formData.name.trim(),
+                email: formData.email.trim() || 'Not provided',
+                whatsapp: formData.whatsapp.trim(),
+                service: formData.service,
+                message: formData.details.trim() || 'None',
+              },
+              EMAILJS_PUBLIC_KEY
+            )
+            .catch(() => null)
+        );
       }
-    } catch {
-      // In local dev without live Netlify backend, handle gracefully
+
+      await Promise.all(requests);
+    } finally {
       setIsSubmitting(false);
       setIsSuccess(true);
       try {
@@ -99,9 +149,19 @@ export const LeadForm: React.FC<LeadFormProps> = ({ t, preselectedService }) => 
 
   const getWhatsAppPrefillLink = () => {
     const text = encodeURIComponent(
-      `Hello ClickCraft Agency! My name is ${formData.name || 'Client'}. I am inquiring about: ${formData.service}. Contact: ${formData.whatsapp}. Business Details: ${formData.details || 'Interested in 50% off offer'}`
+      `Hello ClickCraft Agency! My name is ${formData.name || 'Client'}. I am inquiring about: ${formData.service}. Contact: ${formData.whatsapp}. Email: ${formData.email || 'N/A'}. Business Details: ${formData.details || 'Interested in 50% off offer'}`
     );
-    return `https://wa.me/919376124893?text=${text}`;
+    return `https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${text}`;
+  };
+
+  const getMailtoFallbackLink = () => {
+    const subject = encodeURIComponent(
+      `New Inquiry: ${formData.service} from ${formData.name || 'Client'}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nWhatsApp: ${formData.whatsapp}\nEmail: ${formData.email || 'Not provided'}\nService: ${formData.service}\nDetails: ${formData.details}`
+    );
+    return `mailto:${BOOKING_CONFIG.MY_EMAIL}?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -135,12 +195,12 @@ export const LeadForm: React.FC<LeadFormProps> = ({ t, preselectedService }) => 
                 {t.form.successMessage}
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+              <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 pt-4">
                 <a
                   href={getWhatsAppPrefillLink()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm font-bold text-white bg-[#25D366] hover:bg-[#20ba59] rounded-full shadow-lg transition-all group cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-white bg-[#25D366] hover:bg-[#20ba59] rounded-full shadow-lg transition-all group cursor-pointer"
                 >
                   <div className="w-5 h-5 rounded-full bg-white flex items-center justify-center p-0.5 shadow-sm group-hover:scale-110 transition-transform">
                     <WhatsAppIcon size={16} colored={true} />
@@ -149,8 +209,16 @@ export const LeadForm: React.FC<LeadFormProps> = ({ t, preselectedService }) => 
                 </a>
 
                 <a
+                  href={getMailtoFallbackLink()}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 text-sm font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-full transition-all shadow-sm"
+                >
+                  <Mail className="w-4 h-4 text-amber-800" />
+                  <span>Email ({BOOKING_CONFIG.MY_EMAIL})</span>
+                </a>
+
+                <a
                   href="tel:+919376124893"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 text-sm font-bold text-slate-900 bg-white hover:bg-stone-50 border-2 border-stone-300 rounded-full transition-all shadow-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 text-sm font-bold text-slate-900 bg-white hover:bg-stone-50 border-2 border-stone-300 rounded-full transition-all shadow-sm"
                 >
                   <Phone className="w-4 h-4 text-orange-600" />
                   <span>{t.form.callDirectBtn}</span>

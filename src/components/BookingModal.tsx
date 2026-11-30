@@ -12,6 +12,7 @@ import {
   CreditCard,
   ExternalLink,
   ShieldCheck,
+  Mail,
 } from 'lucide-react';
 import {
   BOOKING_CONFIG,
@@ -229,7 +230,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
   };
 
-  // Dispatch automatic EmailJS notifications to owner and visitor
+  // Dispatch automatic notifications to clickcraftcraft@gmail.com (EmailJS + FormSubmit AJAX)
   const sendBookingEmails = async (): Promise<boolean> => {
     const {
       EMAILJS_SERVICE_ID,
@@ -240,21 +241,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       CONSULTANT_NAME,
     } = BOOKING_CONFIG;
 
-    const isConfigured =
+    const isEmailJsConfigured =
       EMAILJS_SERVICE_ID &&
       !EMAILJS_SERVICE_ID.startsWith('YOUR_') &&
       EMAILJS_TEMPLATE_ID &&
       !EMAILJS_TEMPLATE_ID.startsWith('YOUR_') &&
       EMAILJS_PUBLIC_KEY &&
       !EMAILJS_PUBLIC_KEY.startsWith('YOUR_');
-
-    if (!isConfigured) {
-      // Friendly message when EmailJS credentials are still placeholders
-      setEmailNotice(
-        'Note: Automated email delivery is awaiting EmailJS keys in bookingConfig.ts. Please tap "Chat on WhatsApp" below to send your details instantly.'
-      );
-      return false;
-    }
 
     const submittedAt = new Date().toLocaleString('en-IN', {
       dateStyle: 'medium',
@@ -280,65 +273,116 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Submitted At: ${submittedAt}`,
     ].join('\n');
 
-    try {
-      // 1. Send full booking details to owner email
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          to_email: MY_EMAIL,
-          subject,
-          from_name: form.fullName.trim(),
-          reply_to: form.email.trim(),
-          name: form.fullName.trim(),
-          email: form.email.trim(),
-          whatsapp: form.whatsapp.trim(),
-          dob: form.dob,
-          analysis_name: form.analysisName.trim() || 'Same as Full Name',
-          country_city: form.countryCity.trim() || 'Not provided',
-          service: form.service,
-          plan_details: planDetailLabel,
-          price_shown: `${displayedPrice} (${currency})`,
-          preferred_date: form.preferredDate || 'Flexible',
-          preferred_time: form.preferredTime || 'Flexible',
-          timezone: form.timezone,
-          goal: form.goal,
-          message: form.message.trim() || 'None',
-          submitted_at: submittedAt,
-          full_details: fullDetailsBody,
-        },
-        EMAILJS_PUBLIC_KEY
-      );
+    let delivered = false;
 
-      // 2. Send short confirmation email to visitor (second template)
-      if (
-        EMAILJS_VISITOR_TEMPLATE_ID &&
-        !EMAILJS_VISITOR_TEMPLATE_ID.startsWith('YOUR_')
-      ) {
+    // 1. Send via EmailJS if custom keys are configured
+    if (isEmailJsConfigured) {
+      try {
         await emailjs.send(
           EMAILJS_SERVICE_ID,
-          EMAILJS_VISITOR_TEMPLATE_ID,
+          EMAILJS_TEMPLATE_ID,
           {
-            to_email: form.email.trim(),
-            to_name: form.fullName.trim(),
+            to_email: MY_EMAIL,
+            subject,
+            from_name: form.fullName.trim(),
+            reply_to: form.email.trim(),
+            name: form.fullName.trim(),
+            email: form.email.trim(),
+            whatsapp: form.whatsapp.trim(),
+            dob: form.dob,
+            analysis_name: form.analysisName.trim() || 'Same as Full Name',
+            country_city: form.countryCity.trim() || 'Not provided',
             service: form.service,
-            price_shown: displayedPrice,
-            consultant_name: CONSULTANT_NAME,
-            subject: `Booking Request Received: ${form.service}`,
-            message: `Thank you ${form.fullName.trim()}! Your request for ${form.service} has been received. ${CONSULTANT_NAME} will contact you on WhatsApp shortly.`,
+            plan_details: planDetailLabel,
+            price_shown: `${displayedPrice} (${currency})`,
+            preferred_date: form.preferredDate || 'Flexible',
+            preferred_time: form.preferredTime || 'Flexible',
+            timezone: form.timezone,
+            goal: form.goal,
+            message: form.message.trim() || 'None',
+            submitted_at: submittedAt,
+            full_details: fullDetailsBody,
           },
           EMAILJS_PUBLIC_KEY
         );
-      }
 
-      return true;
-    } catch (err) {
-      console.error('EmailJS delivery error:', err);
+        if (
+          EMAILJS_VISITOR_TEMPLATE_ID &&
+          !EMAILJS_VISITOR_TEMPLATE_ID.startsWith('YOUR_')
+        ) {
+          await emailjs.send(
+            EMAILJS_SERVICE_ID,
+            EMAILJS_VISITOR_TEMPLATE_ID,
+            {
+              to_email: form.email.trim(),
+              to_name: form.fullName.trim(),
+              service: form.service,
+              price_shown: displayedPrice,
+              consultant_name: CONSULTANT_NAME,
+              subject: `Booking Request Received: ${form.service}`,
+              message: `Thank you ${form.fullName.trim()}! Your request for ${form.service} has been received. ${CONSULTANT_NAME} will contact you on WhatsApp shortly.`,
+            },
+            EMAILJS_PUBLIC_KEY
+          );
+        }
+
+        delivered = true;
+      } catch (err) {
+        console.error('EmailJS delivery error:', err);
+      }
+    }
+
+    // 2. Direct inbox relay to clickcraftcraft@gmail.com via FormSubmit AJAX
+    if (!delivered) {
+      try {
+        const res = await fetch(
+          `https://formsubmit.co/ajax/${encodeURIComponent(MY_EMAIL)}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: subject,
+              _replyto: form.email.trim(),
+              _template: 'table',
+              _captcha: 'false',
+              Name: form.fullName.trim(),
+              Email: form.email.trim(),
+              WhatsApp: form.whatsapp.trim(),
+              Date_of_Birth: form.dob,
+              Business_or_Analysis_Name: form.analysisName.trim() || 'Same as Full Name',
+              Country_and_City: form.countryCity.trim() || 'Not provided',
+              Service: form.service,
+              Plan_Details: planDetailLabel,
+              Price: `${displayedPrice} (${currency})`,
+              Preferred_Date: form.preferredDate || 'Flexible',
+              Preferred_Time: form.preferredTime || 'Flexible',
+              Time_Zone: form.timezone,
+              Goal: form.goal,
+              Message: form.message.trim() || 'No additional message',
+              Submitted_At: submittedAt,
+            }),
+          }
+        );
+
+        if (res.ok) {
+          delivered = true;
+        }
+      } catch (err) {
+        console.error('Direct email relay error:', err);
+      }
+    }
+
+    if (!delivered) {
       setEmailNotice(
-        'Could not send automatic email notification right now. Please tap "Chat on WhatsApp" below so your booking reaches us immediately.'
+        `Could not send automatic email notification right now. Please tap "Chat on WhatsApp" or "Email ${MY_EMAIL}" below so your booking reaches us immediately.`
       );
       return false;
     }
+
+    return true;
   };
 
   // Run the 1.5s spinner + EmailJS submission + success animation
@@ -422,9 +466,29 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     await completeBookingSubmission(false);
   };
 
+  const bookingSummaryText = [
+    `New Booking Request — ClickCraft`,
+    `• Name: ${form.fullName.trim() || 'Visitor'}`,
+    `• WhatsApp: ${form.whatsapp.trim()}`,
+    `• Email: ${form.email.trim()}`,
+    `• Service: ${form.service}`,
+    `• Plan: ${planDetailLabel}`,
+    `• Price: ${displayedPrice} (${currency})`,
+    `• City/Country: ${form.countryCity.trim() || 'Not provided'}`,
+    `• Goal: ${form.goal}`,
+    `• Preferred Slot: ${form.preferredDate || 'Flexible'} ${form.preferredTime || ''} (${form.timezone})`,
+    form.message.trim() ? `• Message: ${form.message.trim()}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
   const whatsappPrefillUrl = `https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hello ${BOOKING_CONFIG.CONSULTANT_NAME}! My name is ${form.fullName.trim() || 'Visitor'}. I just submitted a booking request for "${form.service}" (${planDetailLabel} — ${displayedPrice}). Please share the next steps.`
+    `Hello ${BOOKING_CONFIG.CONSULTANT_NAME}!\n${bookingSummaryText}`
   )}`;
+
+  const mailtoBackupUrl = `mailto:${BOOKING_CONFIG.MY_EMAIL}?subject=${encodeURIComponent(
+    `New Booking: ${form.service} from ${form.fullName.trim() || 'Visitor'}`
+  )}&body=${encodeURIComponent(bookingSummaryText)}`;
 
   if (!isOpen) return null;
 
@@ -924,8 +988,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
             )}
 
-            {/* Two Required Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            {/* Action Buttons: WhatsApp + Direct Email Link + Close */}
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 pt-2">
               <a
                 href={whatsappPrefillUrl}
                 target="_blank"
@@ -936,6 +1000,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   <WhatsAppIcon size={15} colored={true} />
                 </div>
                 <span>Chat on WhatsApp</span>
+              </a>
+
+              <a
+                href={mailtoBackupUrl}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-sm font-black transition-colors"
+              >
+                <Mail className="w-4 h-4 text-amber-800" />
+                <span>Send via Email</span>
               </a>
 
               <button

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Phone, MapPin, Instagram, Facebook, Rocket } from 'lucide-react';
+import { Phone, MapPin, Instagram, Facebook, Rocket, Mail } from 'lucide-react';
 import { TranslationSchema } from '../types';
+import { BOOKING_CONFIG } from '../config/bookingConfig';
 import { Logo } from './Logo';
 
 interface FooterProps {
@@ -144,6 +145,16 @@ export const Footer: React.FC<FooterProps> = ({ t, onOpenDeployGuide }) => {
                 <Phone className="w-4 h-4 text-orange-600 shrink-0" />
                 <a href="tel:+919376124893" className="text-black font-bold hover:text-orange-600 tabular-nums">
                   {t.footer.phone}
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-orange-600 shrink-0" />
+                <a
+                  href={`mailto:${BOOKING_CONFIG.MY_EMAIL}`}
+                  className="text-black font-bold hover:text-orange-600 break-all"
+                >
+                  {BOOKING_CONFIG.MY_EMAIL}
                 </a>
               </div>
 
