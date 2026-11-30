@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { TranslationSchema } from '../types';
-import { DiyaIcon } from './DiyaIcon';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { HeroScene3D } from './HeroScene3D';
 import { FluidVideoBackground } from './FluidVideoBackground';
@@ -72,14 +71,10 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
               </div>
             </div>
 
-            {/* Offer Notice with Diya Icon & Diwali Festive Theme */}
-            <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100 border border-amber-300 text-black text-xs sm:text-[13px] font-black tracking-wider w-fit shadow-sm">
-              <DiyaIcon size={20} />
-              <span>
-                {t.hero.headlineHighlight === 'Get Real Paying Customers'
-                  ? '🪔 SHUBH DIWALI SPECIAL: 50% OFF FESTIVE CAMPAIGN SETUP'
-                  : t.hero.offerBadge}
-              </span>
+            {/* Offer Notice Badge */}
+            <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#FEE2CD] border border-[#FDBA74] text-black text-xs sm:text-[13px] font-extrabold tracking-wider w-fit shadow-sm">
+              <span className="text-base leading-none" role="img" aria-label="flame">🔥</span>
+              <span>{t.hero.offerBadge}</span>
             </div>
 
             {/* Main Headline (Supports all 15 languages + Kinetic English effect) */}

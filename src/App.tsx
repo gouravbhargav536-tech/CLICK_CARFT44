@@ -8,12 +8,13 @@ import Lenis from 'lenis';
 import { LanguageCode } from './types';
 import { getTranslation } from './data/translations';
 import { isRtlLanguage } from './data/languages';
-import { DiwaliTopBar } from './components/DiwaliTopBar';
+import { CurrencyCode, CustomBookingDetails, BOOKABLE_SERVICES } from './config/bookingConfig';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DiwaliSpecialSection } from './components/DiwaliSpecialSection';
 import { ClientMarquee } from './components/ClientMarquee';
 import { ServicesSection } from './components/ServicesSection';
+import { GrowthPricingSection } from './components/GrowthPricingSection';
 import { CaseStudyShowcase } from './components/CaseStudyShowcase';
 import { WhyChooseUs } from './components/WhyChooseUs';
 import { AboutMission } from './components/AboutMission';
@@ -23,6 +24,7 @@ import { LeadForm } from './components/LeadForm';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
 import { NetlifyDeployGuideModal } from './components/NetlifyDeployGuideModal';
+import { BookingModal } from './components/BookingModal';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { LoaderScreen } from './components/LoaderScreen';
@@ -41,6 +43,15 @@ export default function App() {
   const [preselectedService, setPreselectedService] = useState<string>('Boost Your Contact');
   const [isDeployModalOpen, setIsDeployModalOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  // Booking Modal & Currency Toggle State (INR / GBP)
+  const [currency, setCurrency] = useState<CurrencyCode>('INR');
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingServiceName, setBookingServiceName] = useState<string>(
+    BOOKABLE_SERVICES[0].name
+  );
+  const [bookingCustomDetails, setBookingCustomDetails] =
+    useState<CustomBookingDetails | null>(null);
 
   // Initialize Lenis Smooth Inertial Scrolling
   useEffect(() => {
@@ -94,13 +105,19 @@ export default function App() {
     }
   };
 
+  const handleOpenBookingModal = (
+    serviceName: string,
+    customDetails?: CustomBookingDetails
+  ) => {
+    setBookingServiceName(serviceName);
+    setBookingCustomDetails(customDetails || null);
+    setIsBookingModalOpen(true);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-clip">
       {/* 1. Preloader Screen on White */}
       {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
-
-      {/* 1. Top Shubh Diwali Announcement Banner */}
-      <DiwaliTopBar />
 
       {/* 2. Top Scroll Progress Bar */}
       <ScrollProgressBar />
@@ -121,16 +138,25 @@ export default function App() {
         {/* 1. Hero Section matching reference image */}
         <Hero t={t} />
 
-        {/* 1.5 Shubh Diwali Special Festival Offers & Dhamaka Packages */}
-        <DiwaliSpecialSection t={t} />
+        {/* 1.5 Featured Growth Packages */}
+        <DiwaliSpecialSection t={t} onBookService={handleOpenBookingModal} />
 
         {/* 2. Scaled Brands & Verified Track Marquee */}
         <ClientMarquee />
 
-        {/* 3. Core Agency Services with 3D Tilt Cards */}
+        {/* 3. All Agency Services + Transparent Pricing + Book Now */}
         <ServicesSection
           t={t}
+          currency={currency}
           onSelectServiceForForm={handleSelectServiceForForm}
+          onBookService={handleOpenBookingModal}
+        />
+
+        {/* 3.2 All-Services Pricing & Custom Week/Month/Website Calculator */}
+        <GrowthPricingSection
+          currency={currency}
+          onChangeCurrency={setCurrency}
+          onBookService={handleOpenBookingModal}
         />
 
         {/* 3.5 Proven Campaign Results & Live Case Studies (EdTech, Jewellery, Bangles) */}
@@ -162,6 +188,16 @@ export default function App() {
       <Footer
         t={t}
         onOpenDeployGuide={() => setIsDeployModalOpen(true)}
+      />
+
+      {/* Booking Modal Popup with EmailJS, Price Summary & Animated Checkmark */}
+      <BookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        initialServiceName={bookingServiceName}
+        customDetails={bookingCustomDetails}
+        currency={currency}
+        onChangeCurrency={setCurrency}
       />
 
       {/* Netlify Deploy Guide Modal */}
