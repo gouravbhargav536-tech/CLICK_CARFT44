@@ -52,11 +52,11 @@
   animation: softPulse 2.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-/* Fade in */
+/* Fast Snappy Fade & Sheet Animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -64,18 +64,47 @@
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* Booking Success Animated Circle & Checkmark Draw */
+@keyframes fastProgress {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sheet-up {
+  animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fast-progress {
+  transform-origin: left center;
+  animation: fastProgress 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Booking Success Fast Animated Circle & Checkmark Draw */
 @keyframes circlePop {
   0% {
     transform: scale(0.5);
     opacity: 0;
   }
   70% {
-    transform: scale(1.08);
+    transform: scale(1.1);
     opacity: 1;
   }
   100% {
@@ -94,13 +123,13 @@
 }
 
 .animate-circle-pop {
-  animation: circlePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: circlePop 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-check-draw {
   stroke-dasharray: 60;
   stroke-dashoffset: 60;
-  animation: checkDraw 0.5s cubic-bezier(0.65, 0, 0.45, 1) 0.25s forwards;
+  animation: checkDraw 0.28s cubic-bezier(0.65, 0, 0.45, 1) 0.08s forwards;
 }
 
 /* Clean light scrollbar */

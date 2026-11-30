@@ -154,10 +154,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     {
       id: 'jewellery-monthly-plan',
       category: 'packages',
-      title: 'Jewellery Store Monthly Plan (Site + Ads)',
+      title: 'Jewellery Business Monthly Plan (Site + Ads)',
       tagline: 'Complete Jewellery Website + 30-Day Bridal Ads',
       description:
-        'Full 1-month jewellery business growth package: custom jewellery showroom website plus high-intent Kundan, Gold & Bridal Meta ads.',
+        'Full 1-month jewellery business growth package: custom jewellery brand website plus high-intent Kundan, Gold & Bridal Meta ads.',
       priceINR: BOOKING_CONFIG.JEWELLERY_MONTHLY_INR,
       priceGBP: BOOKING_CONFIG.JEWELLERY_MONTHLY_GBP,
       unitLabel: '/ month',
@@ -165,7 +165,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       benefits: [
         'Custom Jewellery Website included',
         '4K Gold & Bridal reel ad management',
-        'VIP WhatsApp catalog & store visit leads',
+        'VIP WhatsApp catalog & showroom visit leads',
       ],
       icon: <Gem className="w-5 h-5 text-amber-600" />,
       formKey: 'Boost Your Contact',

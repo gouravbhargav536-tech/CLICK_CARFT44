@@ -14,21 +14,20 @@ export const LoaderScreen: React.FC<LoaderScreenProps> = ({ onLoaded }) => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(() => setIsClosing(true), 150);
-          setTimeout(() => onLoaded(), 750);
+          setTimeout(() => setIsClosing(true), 40);
+          setTimeout(() => onLoaded(), 260);
           return 100;
         }
-        const step = prev < 50 ? 5 : prev < 85 ? 7 : 12;
-        return Math.min(100, prev + step);
+        return Math.min(100, prev + 25);
       });
-    }, 45);
+    }, 35);
 
     return () => clearInterval(interval);
   }, [onLoaded]);
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-white text-slate-900 transition-all duration-700 ease-in-out ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-white text-slate-900 transition-all duration-200 ease-out ${
         isClosing ? 'opacity-0 pointer-events-none -translate-y-full' : 'opacity-100'
       }`}
     >

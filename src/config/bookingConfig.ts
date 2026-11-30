@@ -85,7 +85,7 @@ export const BOOKABLE_SERVICES: BookableServiceConfig[] = [
   },
   {
     id: 'jewellery-monthly-plan',
-    name: 'Jewellery Store Monthly Plan (Site + Ads)',
+    name: 'Jewellery Business Monthly Plan (Site + Ads)',
     priceINR: BOOKING_CONFIG.JEWELLERY_MONTHLY_INR,
     priceGBP: BOOKING_CONFIG.JEWELLERY_MONTHLY_GBP,
     billingUnit: '/ month',
@@ -215,7 +215,7 @@ export const GROWTH_PRICING_CARDS: GrowthPricingCard[] = [
   },
   {
     id: 'jewellery-monthly-plan',
-    name: 'Jewellery Store Monthly Plan (Site + Ads)',
+    name: 'Jewellery Business Monthly Plan (Site + Ads)',
     tagline: 'Complete 1-month jewellery showcase website & bridal buyer ad campaigns.',
     priceINR: BOOKING_CONFIG.JEWELLERY_MONTHLY_INR,
     priceGBP: BOOKING_CONFIG.JEWELLERY_MONTHLY_GBP,
@@ -226,7 +226,7 @@ export const GROWTH_PRICING_CARDS: GrowthPricingCard[] = [
       'Jewellery Website + Full Month Ads (₹15,000)',
       'Gold, Kundan & Diamond 4K reel campaigns',
       'High-income wedding buyer targeting',
-      'VIP WhatsApp catalog & store visits',
+      'VIP WhatsApp catalog & showroom visits',
       'Full Pixel & ROAS conversion tracking',
     ],
   },

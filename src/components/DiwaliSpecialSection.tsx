@@ -33,24 +33,24 @@ export const DiwaliSpecialSection: React.FC<DiwaliSpecialSectionProps> = ({
       buttonText: 'Get Coaching Lead Ads',
     },
     {
-      id: 'local-store-retail-booster',
-      serviceName: 'Weekly Starter Ad Plan',
-      priceINR: BOOKING_CONFIG.WEEKLY_PLAN_INR,
-      priceGBP: BOOKING_CONFIG.WEEKLY_PLAN_GBP,
-      priceLabel: 'From ₹599 / Week',
+      id: 'astrology-numerology-package',
+      serviceName: 'Astrology & Numerology Ad Campaign',
+      priceINR: BOOKING_CONFIG.ASTRO_NUMEROLOGY_2DAY_INR,
+      priceGBP: BOOKING_CONFIG.ASTRO_NUMEROLOGY_2DAY_GBP,
+      priceLabel: '₹566 / 2 Days (No Site)',
       includesWebsite: false,
-      title: '🏬 Local Shop & Retail Footfall Booster',
-      tagline: 'Drive 10x Local Customers to Your Store',
-      badge: '🛒 Hyper-Local Store Ads',
-      target: 'Showrooms, Electronics, Vehicles & Retail Stores',
+      title: '🔮 Astrology & Numerology Ad Campaign',
+      tagline: 'Daily Paid WhatsApp Consultations Without Website',
+      badge: '✨ 2-Day Fast Ad Pack',
+      target: 'Astrologers, Numerologists & Vastu Experts',
       benefits: [
-        'Start flexible weekly Meta & Instagram Ads at ₹599/week',
-        'Custom Offer Banners & Lead Announcements',
-        'Direct Google Maps Store Directions & Calling Ads',
-        'Optional Conversion Website Add-on (+₹5,000)',
+        '₹566 per 2-day ad campaign (without website)',
+        'Meta policy-compliant consultation hooks & creatives',
+        'Direct WhatsApp & Call inquiries from Pan-India & NRIs',
+        'Optional Website Add-on anytime (+₹5,000)',
       ],
-      whatsappMsg: 'Hi Amerjeet! मुझे अपनी लोकल शॉप/स्टोर के लिए Weekly ₹599 विज्ञापन पैकेज चाहिए।',
-      buttonText: 'Boost Local Shop Sales',
+      whatsappMsg: 'Hi Amerjeet! मुझे Astrology & Numerology 2-Day Ad Campaign (₹566 Without Website) शुरू करवाना है।',
+      buttonText: 'Start 2-Day Astro Ads',
     },
   ];
 
@@ -120,7 +120,7 @@ export const DiwaliSpecialSection: React.FC<DiwaliSpecialSectionProps> = ({
                   </li>
                   <li className="flex items-start gap-2 text-xs font-bold text-slate-800">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Verified Bridal Leads & In-Store Footfall</span>
+                    <span>Verified Bridal Leads & Showroom Visits</span>
                   </li>
                 </ul>
               </div>
@@ -130,24 +130,24 @@ export const DiwaliSpecialSection: React.FC<DiwaliSpecialSectionProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      onBookService('Jewellery Store Monthly Plan (Site + Ads)', {
+                      onBookService('Jewellery Business Monthly Plan (Site + Ads)', {
                         customPriceINR: BOOKING_CONFIG.JEWELLERY_MONTHLY_INR,
                         customPriceGBP: BOOKING_CONFIG.JEWELLERY_MONTHLY_GBP,
                         planSummary: '₹15,000 / month (Jewellery Website + Ads)',
                         includeWebsiteAddon: true,
                       })
                     }
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-black text-slate-950 bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#C59B27] hover:brightness-105 shadow-md transition-all cursor-pointer"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-black text-slate-950 bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#C59B27] hover:brightness-105 shadow-md transition-all cursor-pointer"
                   >
                     <span>Book Now (₹15,000 / Month)</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )}
                 <a
-                  href={`https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi Amerjeet! मुझे अपनी ज्वेलरी शॉप/स्टोर के लिए 1 Month Full Package (₹15,000 Site + Ads) चाहिए। कृपया प्लान डिटेल्स शेयर करें।')}`}
+                  href={`https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi Amerjeet! मुझे अपने ज्वेलरी बिज़नेस के लिए 1 Month Full Package (₹15,000 Site + Ads) चाहिए। कृपया प्लान डिटेल्स शेयर करें।')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-full text-xs font-black text-white bg-[#25D366] hover:bg-[#20bd5a] shadow-lg transition-all hover:scale-[1.02] cursor-pointer"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-full text-xs font-black text-white bg-[#25D366] hover:bg-[#20bd5a] shadow-lg transition-all hover:scale-[1.02] cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4 fill-white" />
                   <span>WhatsApp: 1 Month Jewellery Plan</span>

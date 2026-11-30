@@ -9,6 +9,7 @@ interface NavbarProps {
   currentLang: LanguageCode;
   onSelectLanguage: (lang: LanguageCode) => void;
   onOpenDeployGuide: () => void;
+  onOpenBooking?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -16,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentLang,
   onSelectLanguage,
   onOpenDeployGuide,
+  onOpenBooking,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -64,9 +66,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="tabular-nums">+91 9376124893</span>
           </a>
 
-          {/* Black Pill CTA button matching reference design */}
+          {/* Black Pill CTA button opening /booking directly */}
           <a
-            href="#contact"
+            href="/booking"
+            onClick={(e) => {
+              if (onOpenBooking) {
+                e.preventDefault();
+                onOpenBooking();
+              }
+            }}
             className="inline-flex items-center gap-1 px-2.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-black text-white bg-black hover:bg-slate-900 rounded-full shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
           >
             <span>{t.nav.getStarted}</span>
@@ -102,6 +110,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <div className="pt-2 border-t border-stone-200 flex flex-col gap-2">
+            {onOpenBooking && (
+              <a
+                href="/booking"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  onOpenBooking();
+                }}
+                className="flex items-center justify-center gap-2 py-3 px-4 text-xs font-black text-slate-950 bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#C59B27] rounded-full shadow-md"
+              >
+                <span>Open Fast Booking (/booking)</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
+            )}
+
             <a
               href="tel:+919376124893"
               className="flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-bold text-slate-800 bg-stone-100 rounded-full"

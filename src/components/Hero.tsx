@@ -33,7 +33,7 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
   }, [rotatingWords.length]);
 
   return (
-    <section id="hero" className="relative pt-12 pb-20 lg:pt-16 lg:pb-28 overflow-hidden bg-white text-slate-950 border-b border-stone-200/80">
+    <section id="hero" className="relative pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-28 overflow-hidden bg-white text-slate-950 border-b border-stone-200/80">
       {/* 1. Fast Fluid Animated Video-Style Canvas Background */}
       <FluidVideoBackground />
 
@@ -206,33 +206,33 @@ export const Hero: React.FC<HeroProps> = ({ t }) => {
         </div>
 
         {/* Quantified Performance Metrics Bar with Animated Counters */}
-        <div className="mt-14 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 p-6 rounded-3xl bg-white border-2 border-stone-200/90 shadow-xl">
-          <div className="border-r border-stone-200 pr-4">
-            <p className="text-2xl sm:text-3xl font-display font-black text-black">
+        <div className="mt-10 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 p-4 sm:p-6 rounded-3xl bg-white border-2 border-stone-200/90 shadow-xl">
+          <div className="border-r border-b lg:border-b-0 border-stone-200 pr-3 pb-3 lg:pb-0 lg:pr-4">
+            <p className="text-xl sm:text-3xl font-display font-black text-black">
               <AnimatedCounter value={t.hero.stats.reach} />
             </p>
-            <p className="text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.reachLabel}</p>
+            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.reachLabel}</p>
           </div>
 
-          <div className="border-r border-stone-200 pr-4">
-            <p className="text-2xl sm:text-3xl font-display font-black text-orange-600">
+          <div className="border-b lg:border-b-0 lg:border-r border-stone-200 pb-3 lg:pb-0 lg:pr-4">
+            <p className="text-xl sm:text-3xl font-display font-black text-orange-600">
               <AnimatedCounter value={t.hero.stats.roas} />
             </p>
-            <p className="text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.roasLabel}</p>
+            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.roasLabel}</p>
           </div>
 
-          <div className="border-r border-stone-200 pr-4">
-            <p className="text-2xl sm:text-3xl font-display font-black text-blue-700">
+          <div className="border-r lg:border-r border-stone-200 pr-3 lg:pr-4 pt-1 lg:pt-0">
+            <p className="text-xl sm:text-3xl font-display font-black text-blue-700">
               <AnimatedCounter value={t.hero.stats.clients} />
             </p>
-            <p className="text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.clientsLabel}</p>
+            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.clientsLabel}</p>
           </div>
 
-          <div>
-            <p className="text-2xl sm:text-3xl font-display font-black text-emerald-600">
+          <div className="pt-1 lg:pt-0">
+            <p className="text-xl sm:text-3xl font-display font-black text-emerald-600">
               <AnimatedCounter value={t.hero.stats.satisfaction} />
             </p>
-            <p className="text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.satisfactionLabel}</p>
+            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.satisfactionLabel}</p>
           </div>
         </div>
       </div>

@@ -23,7 +23,7 @@ export const VideoTypeTabs: React.FC = () => {
       title: 'High-Converting E-Commerce & Retail Product Ads',
       tagline: 'Showcase product features, customer reviews and limited-time discounts',
       description:
-        'Square (1:1) and vertical (9:16) format ads tailored for jewelry, traditional sarees, electronics, and local stores. Renders photorealistic lighting with authentic festive atmosphere.',
+        'Square (1:1) and vertical (9:16) format ads tailored for jewelry, traditional sarees, electronics, and local brands. Renders photorealistic lighting with authentic festive atmosphere.',
       benefits: [
         'Highlight price drops, discount codes, and festive offers',
         'Split-screen before-and-after comparison layout',

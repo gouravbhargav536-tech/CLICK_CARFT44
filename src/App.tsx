@@ -53,16 +53,21 @@ export default function App() {
   const [bookingCustomDetails, setBookingCustomDetails] =
     useState<CustomBookingDetails | null>(null);
 
-  // Initialize Lenis Smooth Inertial Scrolling
+  // Initialize Lenis Smooth Inertial Scrolling on desktop (keep native fast scroll on mobile touch)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      return;
+    }
 
     let lenis: Lenis | null = null;
     let rafId: number;
 
     try {
       lenis = new Lenis({
-        duration: 1.2,
+        duration: 1.0,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       });
 
@@ -79,6 +84,25 @@ export default function App() {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       lenis?.destroy();
+    };
+  }, []);
+
+  // Support /booking path and #booking hash directly
+  useEffect(() => {
+    const syncRouteToModal = () => {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      if (path.endsWith('/booking') || hash === '#booking') {
+        setIsBookingModalOpen(true);
+      }
+    };
+
+    syncRouteToModal();
+    window.addEventListener('popstate', syncRouteToModal);
+    window.addEventListener('hashchange', syncRouteToModal);
+    return () => {
+      window.removeEventListener('popstate', syncRouteToModal);
+      window.removeEventListener('hashchange', syncRouteToModal);
     };
   }, []);
 
@@ -106,17 +130,35 @@ export default function App() {
   };
 
   const handleOpenBookingModal = (
-    serviceName: string,
+    serviceName: string = BOOKABLE_SERVICES[0].name,
     customDetails?: CustomBookingDetails
   ) => {
     setBookingServiceName(serviceName);
     setBookingCustomDetails(customDetails || null);
     setIsBookingModalOpen(true);
+    try {
+      if (!window.location.pathname.toLowerCase().endsWith('/booking')) {
+        window.history.pushState({ booking: true }, '', '/booking');
+      }
+    } catch {
+      // Safe fallback in restricted frames
+    }
+  };
+
+  const handleCloseBookingModal = () => {
+    setIsBookingModalOpen(false);
+    try {
+      if (window.location.pathname.toLowerCase().endsWith('/booking')) {
+        window.history.replaceState({}, '', '/');
+      }
+    } catch {
+      // Safe fallback
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-clip">
-      {/* 1. Preloader Screen on White */}
+      {/* 1. Fast Preloader Screen on White */}
       {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
 
       {/* 2. Top Scroll Progress Bar */}
@@ -131,6 +173,7 @@ export default function App() {
         currentLang={currentLang}
         onSelectLanguage={setCurrentLang}
         onOpenDeployGuide={() => setIsDeployModalOpen(true)}
+        onOpenBooking={() => handleOpenBookingModal(BOOKABLE_SERVICES[0].name)}
       />
 
       {/* Main Content Sections (100% Pure White Background) */}
@@ -190,10 +233,10 @@ export default function App() {
         onOpenDeployGuide={() => setIsDeployModalOpen(true)}
       />
 
-      {/* Booking Modal Popup with EmailJS, Price Summary & Animated Checkmark */}
+      {/* Booking Modal Popup (/booking) with EmailJS + FormSubmit, Price Summary & Fast Animated Checkmark */}
       <BookingModal
         isOpen={isBookingModalOpen}
-        onClose={() => setIsBookingModalOpen(false)}
+        onClose={handleCloseBookingModal}
         initialServiceName={bookingServiceName}
         customDetails={bookingCustomDetails}
         currency={currency}

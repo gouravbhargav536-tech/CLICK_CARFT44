@@ -385,13 +385,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     return true;
   };
 
-  // Run the 1.5s spinner + EmailJS submission + success animation
+  // Run fast 420ms animated submit + email relay + immediate checkmark & confetti
   const completeBookingSubmission = async (wasPaid: boolean) => {
     setStep('submitting');
     setPaymentConfirmed(wasPaid);
 
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 1500));
-    await Promise.all([minDelay, sendBookingEmails()]);
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 420));
+    const emailWithFastCap = Promise.race([
+      sendBookingEmails(),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1200)),
+    ]);
+    await Promise.all([minDelay, emailWithFastCap]);
 
     setStep('success');
     triggerGoldenConfetti();
@@ -494,7 +498,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-950/75 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && step !== 'submitting') onClose();
       }}
@@ -502,39 +506,42 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white border-2 border-amber-300/80 shadow-2xl text-slate-900">
+      <div className="relative w-full max-w-2xl max-h-[94dvh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border-t-2 sm:border-2 border-amber-300/80 shadow-2xl text-slate-900 animate-sheet-up">
         {/* Top Navy & Gold Header Bar */}
-        <div className="sticky top-0 z-20 bg-slate-950 text-white px-5 sm:px-7 py-4 border-b border-amber-500/40 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-amber-400" />
+        <div className="sticky top-0 z-20 bg-slate-950 text-white px-4 sm:px-7 pt-2.5 pb-3.5 sm:py-4 border-b border-amber-500/40">
+          <div className="sm:hidden w-10 h-1 rounded-full bg-slate-600 mx-auto mb-2.5" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-amber-400" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                  Service & Growth Plan Booking
+                </p>
+                <h2
+                  id="booking-modal-title"
+                  className="text-base sm:text-lg font-display font-black text-white truncate"
+                >
+                  {form.service}
+                </h2>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">
-                Service & Growth Plan Booking
-              </p>
-              <h2
-                id="booking-modal-title"
-                className="text-base sm:text-lg font-display font-black text-white truncate"
-              >
-                {form.service}
-              </h2>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close booking modal"
-            className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close booking modal"
+              className="p-2.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* STEP 1: BOOKING FORM */}
         {step === 'form' && (
-          <form onSubmit={handleSubmit} noValidate className="p-5 sm:p-7 space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="p-4 sm:p-7 space-y-4 sm:space-y-5 pb-8">
             {/* Hidden Honeypot Field for Spam Protection */}
             <div className="sr-only" aria-hidden="true">
               <label htmlFor="booking-website-trap">Leave this field empty</label>
@@ -604,7 +611,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     if (errors.fullName) setErrors({ ...errors, fullName: undefined });
                   }}
                   placeholder="e.g. Rajesh Verma"
-                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
                     errors.fullName ? 'border-red-500' : 'border-stone-300'
                   }`}
                 />
@@ -626,7 +633,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
                   placeholder="e.g. name@example.com"
-                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
                     errors.email ? 'border-red-500' : 'border-stone-300'
                   }`}
                 />
@@ -651,7 +658,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     if (errors.whatsapp) setErrors({ ...errors, whatsapp: undefined });
                   }}
                   placeholder="e.g. +91 98765 43210"
-                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
                     errors.whatsapp ? 'border-red-500' : 'border-stone-300'
                   }`}
                 />
@@ -672,7 +679,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     setForm({ ...form, dob: e.target.value });
                     if (errors.dob) setErrors({ ...errors, dob: undefined });
                   }}
-                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 ${
                     errors.dob ? 'border-red-500' : 'border-stone-300'
                   }`}
                 />
@@ -693,7 +700,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={form.analysisName}
                   onChange={(e) => setForm({ ...form, analysisName: e.target.value })}
                   placeholder="Exact spelling or business name"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
@@ -706,7 +713,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={form.countryCity}
                   onChange={(e) => setForm({ ...form, countryCity: e.target.value })}
                   placeholder="e.g. India, Jaipur or UK, London"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
             </div>
@@ -725,7 +732,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     setActiveOverride(null);
                     setAddWebsiteAddon(Boolean(nextSvc?.includesWebsite));
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
                 >
                   {BOOKABLE_SERVICES.map((svc) => (
                     <option key={svc.id} value={svc.name}>
@@ -744,7 +751,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   onChange={(e) =>
                     setForm({ ...form, goal: e.target.value as FormState['goal'] })
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
                 >
                   <option value="Business">Business Growth & Leads</option>
                   <option value="Career">Career</option>
@@ -757,7 +764,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
             {/* Optional Website Add-on Toggle (+₹5,000) inside modal when not custom-locked */}
             {!activeOverride && !serviceIncludesWebsite && (
-              <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-black text-slate-900">
                     Need a Conversion Website with this campaign?
@@ -766,7 +773,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     Leave unchecked for Ads Only (without website), or add a full Website for +{formatCurrencyPrice(BOOKING_CONFIG.WEBSITE_ADDON_INR, BOOKING_CONFIG.WEBSITE_ADDON_GBP, currency)}.
                   </p>
                 </div>
-                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-amber-300 cursor-pointer shrink-0 select-none">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-amber-300 cursor-pointer shrink-0 self-start sm:self-center select-none">
                   <input
                     type="checkbox"
                     checked={addWebsiteAddon}
@@ -791,7 +798,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   type="date"
                   value={form.preferredDate}
                   onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
@@ -804,7 +811,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   type="time"
                   value={form.preferredTime}
                   onChange={(e) => setForm({ ...form, preferredTime: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
@@ -818,7 +825,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   onChange={(e) =>
                     setForm({ ...form, timezone: e.target.value as FormState['timezone'] })
                   }
-                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                  className="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
                 >
                   <option value="IST">IST (India)</option>
                   <option value="UK GMT/BST">UK GMT/BST</option>
@@ -839,7 +846,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder="Share any specific questions about your career, business name, or goals..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
               />
             </div>
 
@@ -927,18 +934,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </div>
         )}
 
-        {/* STEP 2: 1.5s LOADING SPINNER */}
+        {/* STEP 2: FAST ANIMATED PROGRESS + SPINNER */}
         {step === 'submitting' && (
-          <div className="p-10 sm:p-16 text-center space-y-5">
-            <div className="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-300 flex items-center justify-center mx-auto">
+          <div className="p-10 sm:p-14 text-center space-y-5 animate-fade-in">
+            <div className="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-400 flex items-center justify-center mx-auto shadow-md shadow-amber-200/50">
               <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
             </div>
-            <div>
+            <div className="max-w-xs mx-auto space-y-2.5">
               <h3 className="text-xl font-display font-black text-slate-900">
-                Submitting Your Request...
+                Confirming Booking...
               </h3>
-              <p className="text-sm text-slate-600 mt-1">
-                Preparing your personalized booking details for {BOOKING_CONFIG.CONSULTANT_NAME}.
+              <div className="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                <div className="h-full w-full bg-gradient-to-r from-[#D4AF37] via-amber-400 to-emerald-500 animate-fast-progress rounded-full" />
+              </div>
+              <p className="text-xs text-slate-600">
+                Sending your /booking details to {BOOKING_CONFIG.MY_EMAIL}
               </p>
             </div>
           </div>

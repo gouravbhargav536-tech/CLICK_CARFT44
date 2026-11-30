@@ -57,18 +57,18 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
       whatsappMessage: 'Hi Amerjeet! I saw your Coaching & Study Ad Case Study. I want student lead ads for my institute.'
     },
     {
-      id: 'luxury-jewellery-store',
+      id: 'luxury-jewellery-brand',
       category: 'jewellery',
-      categoryLabel: 'Luxury Jewellery Store',
+      categoryLabel: 'Luxury Jewellery Brand',
       title: '1 Month Full Package: ज्वेलरी में More Customers',
-      clientName: 'Royal Marwar & Kundan Jewellery Store',
+      clientName: 'Royal Marwar & Kundan Jewellery',
       location: 'Rajasthan & Pan-India',
       image: 'https://i.postimg.cc/kX4WV50g/image-20261106-104139.jpg',
       fallbackImage: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=800&q=80',
       metrics: [
         { label: 'Return On Ad Spend', value: '5.2x ROAS' },
         { label: 'Monthly Sales', value: '₹12.4 Lakhs' },
-        { label: 'Store Visits', value: '8,500+ Visits' },
+        { label: 'Showroom Visits', value: '8,500+ Visits' },
       ],
       summary: '1 Month Full Growth Package with high-ticket bridal Kundan video reels & Instagram catalog ads targeting high-income households across India and NRI buyers.',
       highlights: [
@@ -78,15 +78,15 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
         'Retargeting website visitors with exclusive festive discounts'
       ],
       audienceTargeting: 'Women (Ages 22-48), Newly Engaged Couples, High Household Income, Luxury Shopping Enthusiasts.',
-      adSpendROI: '₹40,000 Ad Spend resulted in ₹2,08,000 direct e-commerce sales + 15 in-store bridal purchases.',
-      whatsappMessage: 'Hi Amerjeet! मुझे अपनी ज्वेलरी शॉप/स्टोर के लिए 1 Month Full Package (More Customers) चाहिए। कृपया प्लान डिटेल्स शेयर करें।'
+      adSpendROI: '₹40,000 Ad Spend resulted in ₹2,08,000 direct online orders + 15 showroom bridal purchases.',
+      whatsappMessage: 'Hi Amerjeet! मुझे अपने ज्वेलरी बिज़नेस के लिए 1 Month Full Package (More Customers) चाहिए। कृपया प्लान डिटेल्स शेयर करें।'
     },
     {
-      id: 'bangles-handicrafts-store',
+      id: 'bangles-handicrafts-brand',
       category: 'bangles',
       categoryLabel: 'Bangles & Ethnic Fashion',
       title: 'इस धनतेरस, सिर्फ चूड़ियाँ नहीं - अपना BRAND बेचो',
-      clientName: 'Craft Bangle Store & Ethnic Wear',
+      clientName: 'Craft Bangles & Ethnic Brand',
       location: 'Rajasthan, Gujarat & Maharashtra',
       image: 'https://i.postimg.cc/1zC810zc/image-20261106-103739.jpg',
       fallbackImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
@@ -167,7 +167,7 @@ export const CaseStudyShowcase: React.FC<CaseStudyShowcaseProps> = ({ t }) => {
                   : 'text-slate-700 hover:text-black hover:bg-stone-200/60'
               }`}
             >
-              💎 Jewellery Store
+              💎 Jewellery Brand
             </button>
             <button
               type="button"

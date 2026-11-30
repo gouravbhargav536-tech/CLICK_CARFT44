@@ -12,7 +12,7 @@ export const IndianTemplatesGrid: React.FC<IndianTemplatesGridProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
-  const categories = ['All', 'Automotive', 'Spiritual & Wellness', 'Education', 'Fashion & Retail', 'Real Estate', 'Local Stores'];
+  const categories = ['All', 'Automotive', 'Spiritual & Wellness', 'Education', 'Fashion & Retail', 'Real Estate', 'Service & Brand Growth'];
 
   const filteredTemplates =
     selectedCategory === 'All'
