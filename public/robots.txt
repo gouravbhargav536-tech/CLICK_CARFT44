@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clickcarft77.netlify.app/sitemap.xml
+Sitemap: https://clickcraft1.netlify.app/sitemap.xml
