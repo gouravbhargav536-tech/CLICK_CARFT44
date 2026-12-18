@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import { LanguageCode } from './types';
 import { getTranslation } from './data/translations';
 import { isRtlLanguage } from './data/languages';
 import { CurrencyCode, CustomBookingDetails, BOOKABLE_SERVICES } from './config/bookingConfig';
+import { PageRoute, SITE_ROUTES, SERVICE_PAGE_ROUTES, normalizePathname } from './config/routes';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DiwaliSpecialSection } from './components/DiwaliSpecialSection';
@@ -28,6 +29,13 @@ import { BookingModal } from './components/BookingModal';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { LoaderScreen } from './components/LoaderScreen';
+import { ServicesPage } from './pages/ServicesPage';
+import { WhyUsPage } from './pages/WhyUsPage';
+import { AboutPage } from './pages/AboutPage';
+import { ReviewsPage } from './pages/ReviewsPage';
+import { FounderPage } from './pages/FounderPage';
+import { ContactPage } from './pages/ContactPage';
+import { ServiceDetailPage } from './pages/ServiceDetailPage';
 
 export default function App() {
   const [currentLang, setCurrentLang] = useState<LanguageCode>(() => {
@@ -38,6 +46,11 @@ export default function App() {
       // Fallback
     }
     return 'en';
+  });
+
+  const [currentRoute, setCurrentRoute] = useState<PageRoute>(() => {
+    if (typeof window === 'undefined') return '/';
+    return normalizePathname(window.location.pathname);
   });
 
   const [preselectedService, setPreselectedService] = useState<string>('Boost Your Contact');
@@ -52,6 +65,8 @@ export default function App() {
   );
   const [bookingCustomDetails, setBookingCustomDetails] =
     useState<CustomBookingDetails | null>(null);
+
+  const returnRouteRef = useRef<PageRoute>('/');
 
   // Initialize Lenis Smooth Inertial Scrolling on desktop (keep native fast scroll on mobile touch)
   useEffect(() => {
@@ -87,24 +102,37 @@ export default function App() {
     };
   }, []);
 
-  // Support /booking path and #booking hash directly
+  // Support client-side routes, /booking path and #booking hash directly
   useEffect(() => {
-    const syncRouteToModal = () => {
-      const path = window.location.pathname.toLowerCase();
+    const syncRoute = () => {
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
       const hash = window.location.hash.toLowerCase();
-      if (path.endsWith('/booking') || hash === '#booking') {
+
+      if (path === '/booking' || hash === '#booking') {
         setIsBookingModalOpen(true);
+      } else {
+        setIsBookingModalOpen(false);
+        const matched = normalizePathname(path);
+        setCurrentRoute(matched);
+        returnRouteRef.current = matched;
       }
     };
 
-    syncRouteToModal();
-    window.addEventListener('popstate', syncRouteToModal);
-    window.addEventListener('hashchange', syncRouteToModal);
+    syncRoute();
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
     return () => {
-      window.removeEventListener('popstate', syncRouteToModal);
-      window.removeEventListener('hashchange', syncRouteToModal);
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
     };
   }, []);
+
+  // Update document title on route changes
+  useEffect(() => {
+    if (SITE_ROUTES[currentRoute]) {
+      document.title = SITE_ROUTES[currentRoute].title;
+    }
+  }, [currentRoute]);
 
   // Sync RTL and lang attributes on the html tag whenever language changes
   useEffect(() => {
@@ -121,18 +149,41 @@ export default function App() {
 
   const t = getTranslation(currentLang);
 
+  const handleNavigate = (path: PageRoute) => {
+    setIsBookingModalOpen(false);
+    setCurrentRoute(path);
+    returnRouteRef.current = path;
+
+    try {
+      if (window.location.pathname !== path) {
+        window.history.pushState({ route: path }, '', path);
+      }
+    } catch {
+      // Safe fallback in restricted frames
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectServiceForForm = (serviceKey: string) => {
     setPreselectedService(serviceKey);
-    const formElement = document.getElementById('contact');
-    if (formElement) {
-      formElement.scrollIntoView({ behavior: 'smooth' });
+    if (currentRoute === '/') {
+      const formElement = document.getElementById('contact');
+      if (formElement) {
+        formElement.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
     }
+    handleNavigate('/contact');
   };
 
   const handleOpenBookingModal = (
     serviceName: string = BOOKABLE_SERVICES[0].name,
     customDetails?: CustomBookingDetails
   ) => {
+    if (!window.location.pathname.toLowerCase().endsWith('/booking')) {
+      returnRouteRef.current = currentRoute;
+    }
     setBookingServiceName(serviceName);
     setBookingCustomDetails(customDetails || null);
     setIsBookingModalOpen(true);
@@ -147,37 +198,93 @@ export default function App() {
 
   const handleCloseBookingModal = () => {
     setIsBookingModalOpen(false);
+    const restorePath = returnRouteRef.current || '/';
     try {
       if (window.location.pathname.toLowerCase().endsWith('/booking')) {
-        window.history.replaceState({}, '', '/');
+        window.history.replaceState({ route: restorePath }, '', restorePath);
       }
     } catch {
       // Safe fallback
     }
   };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-clip">
-      {/* 1. Fast Preloader Screen on White */}
-      {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
+  const renderPageContent = () => {
+    if (currentRoute === '/services') {
+      return (
+        <ServicesPage
+          t={t}
+          currency={currency}
+          onChangeCurrency={setCurrency}
+          onNavigate={handleNavigate}
+          onSelectServiceForForm={handleSelectServiceForForm}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
 
-      {/* 2. Top Scroll Progress Bar */}
-      <ScrollProgressBar />
+    if (currentRoute === '/why-us') {
+      return (
+        <WhyUsPage
+          t={t}
+          onNavigate={handleNavigate}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
 
-      {/* 3. Custom Magnetic Cursor */}
-      <CustomCursor />
+    if (currentRoute === '/about') {
+      return (
+        <AboutPage
+          onNavigate={handleNavigate}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
 
-      {/* 4. Navigation Top Bar */}
-      <Navbar
-        t={t}
-        currentLang={currentLang}
-        onSelectLanguage={setCurrentLang}
-        onOpenDeployGuide={() => setIsDeployModalOpen(true)}
-        onOpenBooking={() => handleOpenBookingModal(BOOKABLE_SERVICES[0].name)}
-      />
+    if (currentRoute === '/reviews') {
+      return (
+        <ReviewsPage
+          t={t}
+          onNavigate={handleNavigate}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
 
-      {/* Main Content Sections (100% Pure White Background) */}
-      <main className="flex-1 bg-white">
+    if (currentRoute === '/founder') {
+      return (
+        <FounderPage
+          onNavigate={handleNavigate}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
+
+    if (currentRoute === '/contact') {
+      return (
+        <ContactPage
+          t={t}
+          preselectedService={preselectedService}
+          onNavigate={handleNavigate}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
+
+    if (SERVICE_PAGE_ROUTES.includes(currentRoute)) {
+      return (
+        <ServiceDetailPage
+          route={currentRoute}
+          currency={currency}
+          onNavigate={handleNavigate}
+          onBookService={handleOpenBookingModal}
+        />
+      );
+    }
+
+    // Default Home Page (/)
+    return (
+      <>
         {/* 1. Hero Section matching reference image */}
         <Hero t={t} />
 
@@ -222,7 +329,34 @@ export default function App() {
           t={t}
           preselectedService={preselectedService}
         />
-      </main>
+      </>
+    );
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-clip">
+      {/* 1. Fast Preloader Screen on White */}
+      {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
+
+      {/* 2. Top Scroll Progress Bar */}
+      <ScrollProgressBar />
+
+      {/* 3. Custom Magnetic Cursor */}
+      <CustomCursor />
+
+      {/* 4. Navigation Top Bar */}
+      <Navbar
+        t={t}
+        currentLang={currentLang}
+        currentRoute={currentRoute}
+        onNavigate={handleNavigate}
+        onSelectLanguage={setCurrentLang}
+        onOpenDeployGuide={() => setIsDeployModalOpen(true)}
+        onOpenBooking={() => handleOpenBookingModal(BOOKABLE_SERVICES[0].name)}
+      />
+
+      {/* Main Content (Home or any of the 11 dedicated pages) */}
+      <main className="flex-1 bg-white">{renderPageContent()}</main>
 
       {/* Floating Call & WhatsApp Buttons */}
       <FloatingActions t={t} />
@@ -230,6 +364,8 @@ export default function App() {
       {/* Footer */}
       <Footer
         t={t}
+        currentRoute={currentRoute}
+        onNavigate={handleNavigate}
         onOpenDeployGuide={() => setIsDeployModalOpen(true)}
       />
 
