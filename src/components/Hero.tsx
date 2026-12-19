@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Star } from 'lucide-react';
 import { TranslationSchema, LanguageCode } from '../types';
 import { BOOKING_CONFIG } from '../config/bookingConfig';
@@ -9,39 +9,76 @@ interface HeroProps {
   currentLang?: LanguageCode;
 }
 
-const HERO_VIDEO_SRC = '/assets/aistudio/video__2__177e8b5a.mp4';
+const HERO_VIDEOS = [
+  '/assets/aistudio/video__2__177e8b5a.mp4',
+  '/assets/aistudio/video__4__198f7ed8.mp4',
+];
 const HERO_POSTER_SRC = '/assets/hero_glass_poster.jpg';
+
+const ROTATING_WORDS_MAP: Partial<Record<LanguageCode, string[]>> = {
+  en: ['Paying Customers', 'Verified Buyers', 'High-ROI Leads', 'Real Revenue'],
+  hi: ['Growth', 'बिक्री', 'मुनाफ़ा', 'लीड्स'],
+  raj: ['Growth', 'बिक्री', 'मुनाफ़ो', 'फायदो'],
+};
 
 export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Kinetic rotating words for the headline highlight
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [rotatingIndex, setRotatingIndex] = useState(0);
 
-  const rotatingWordsMap: Record<string, string[]> = {
-    en: ['Paying Customers', 'Verified Buyers', 'High-ROI Leads', 'Real Revenue'],
-    hi: ['Growth', 'बिक्री', 'मुनाफ़ा', 'लीड्स'],
-    raj: ['Growth', 'बिक्री', 'मुनाफ़ा', 'फायदो'],
-    default: ['Growth', 'Sales', 'Leads', 'Revenue'],
-  };
+  const activeRotatingWords = ROTATING_WORDS_MAP[currentLang];
 
-  const activeRotatingWords = rotatingWordsMap[currentLang] || rotatingWordsMap['hi'];
-
+  // Reset keyword index smoothly when language changes
   useEffect(() => {
+    setRotatingIndex(0);
+  }, [currentLang]);
+
+  // Kinetic rotating words timer for headline highlight
+  useEffect(() => {
+    if (!activeRotatingWords || activeRotatingWords.length <= 1) return;
     const timer = setInterval(() => {
       setRotatingIndex((prev) => (prev + 1) % activeRotatingWords.length);
-    }, 2800);
+    }, 2600);
     return () => clearInterval(timer);
-  }, [activeRotatingWords.length]);
+  }, [activeRotatingWords]);
+
+  // Switch seamlessly between both uploaded 3D glass videos on end
+  const handleVideoEnded = useCallback((index: number) => {
+    const nextIndex = (index + 1) % HERO_VIDEOS.length;
+    setActiveVideoIndex(nextIndex);
+    const nextVideo = videoRefs.current[nextIndex];
+    if (nextVideo) {
+      try {
+        nextVideo.currentTime = 0;
+        const playPromise = nextVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // Autoplay guard fallback
+          });
+        }
+      } catch {
+        // Safe fallback
+      }
+    }
+  }, []);
+
+  // Ensure active video starts playing reliably on mobile & desktop
+  useEffect(() => {
+    const activeVideo = videoRefs.current[activeVideoIndex];
+    if (!activeVideo) return;
+    const playPromise = activeVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Mobile power-saver autoplay fallback keeps poster visible cleanly
+      });
+    }
+  }, [activeVideoIndex]);
 
   // Subtle GPU-only parallax & dynamic speed boost tied to scroll
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const video = videoRef.current;
-    if (!video) return;
 
     let rafId = 0;
     let lastScrollY = window.scrollY;
@@ -49,13 +86,16 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
 
     const applyScrollTransform = () => {
       const heroEl = sectionRef.current;
-      if (!heroEl || !video) return;
+      if (!heroEl) return;
       const height = heroEl.offsetHeight || 720;
       const y = Math.min(Math.max(window.scrollY, 0), height);
       const progress = y / height;
       const scale = 1.12 + progress * 0.05;
       const translateY = progress * 28;
-      video.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      const transformValue = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      videoRefs.current.forEach((vid) => {
+        if (vid) vid.style.transform = transformValue;
+      });
     };
 
     const onScroll = () => {
@@ -63,9 +103,9 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
       const delta = Math.abs(currentY - lastScrollY);
       lastScrollY = currentY;
 
-      if (delta > 2 && video.readyState >= 2) {
-        const boost = Math.min(1.85, 1 + delta * 0.015);
-        video.playbackRate = boost;
+      const activeVid = videoRefs.current[activeVideoIndex];
+      if (delta > 2 && activeVid && activeVid.readyState >= 2) {
+        activeVid.playbackRate = Math.min(1.85, 1 + delta * 0.015);
       }
 
       if (rafId) cancelAnimationFrame(rafId);
@@ -73,7 +113,9 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
 
       if (settleTimer) window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => {
-        if (video) video.playbackRate = 1;
+        videoRefs.current.forEach((vid) => {
+          if (vid) vid.playbackRate = 1;
+        });
       }, 160);
     };
 
@@ -85,7 +127,7 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
       if (rafId) cancelAnimationFrame(rafId);
       if (settleTimer) window.clearTimeout(settleTimer);
     };
-  }, []);
+  }, [activeVideoIndex]);
 
   const waHref = `https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(
     'नमस्ते ClickCraft Team! मुझे अपने बिज़नेस के लिए Meta Ads और डिजिटल मार्केटिंग के बारे में बात करनी है।'
@@ -105,20 +147,30 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
       id="hero"
       className="relative min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-4.5rem)] w-full flex items-center overflow-hidden bg-[#fffdf9] text-slate-950 border-b border-orange-100/80"
     >
-      {/* Background Layer: Seamless 3D Glass Animation Video playing on BOTH Mobile and Desktop */}
+      {/* Background Layer: Seamless Dual-Video Playlist (video__2 + video__4) on BOTH Mobile & Desktop */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <video
-          ref={videoRef}
-          src={HERO_VIDEO_SRC}
-          poster={HERO_POSTER_SRC}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="w-full h-full object-cover object-right-top origin-top-left will-change-transform opacity-85 sm:opacity-100"
-          style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
-        />
+        {HERO_VIDEOS.map((src, idx) => {
+          const isActive = activeVideoIndex === idx;
+          return (
+            <video
+              key={src}
+              ref={(el) => {
+                videoRefs.current[idx] = el;
+              }}
+              src={src}
+              poster={idx === 0 ? HERO_POSTER_SRC : undefined}
+              autoPlay={idx === 0}
+              muted
+              playsInline
+              preload={idx === 0 ? 'auto' : 'metadata'}
+              onEnded={() => handleVideoEnded(idx)}
+              className={`absolute inset-0 w-full h-full object-cover object-right-top origin-top-left will-change-transform transition-opacity duration-700 ${
+                isActive ? 'opacity-85 sm:opacity-100' : 'opacity-0'
+              }`}
+              style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
+            />
+          );
+        })}
 
         {/* Silky white-to-warm-cream left scrim ensuring crisp text legibility & smooth blend */}
         <div
@@ -132,7 +184,7 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
           className="absolute inset-0 md:hidden block"
           style={{
             background:
-              'linear-gradient(180deg, rgba(255,253,249,0.96) 0%, rgba(255,250,243,0.90) 55%, rgba(255,246,235,0.78) 100%)',
+              'linear-gradient(180deg, rgba(255,253,249,0.95) 0%, rgba(255,250,243,0.88) 55%, rgba(255,246,235,0.74) 100%)',
           }}
         />
         {/* Subtle bottom edge blend into pure white next section */}
@@ -147,42 +199,70 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
             ClickCraft Digital Growth Partner · Jhunjhunu &amp; Pan-India
           </p>
 
-          {/* Big Bold Headline with Dynamic Rotating Keyword ("Growth" / "बिक्री" / "मुनाफ़ा") */}
-          <h1 className="font-display font-black text-[#0d1633] tracking-tight leading-[1.13] text-[2.35rem] sm:text-5xl md:text-[3.4rem] lg:text-[4rem] text-balance">
-            {currentLang === 'en' ? (
+          {/* Big Bold Headline with Dynamic Rotating Keyword & clean 15-language support */}
+          <h1 className="font-display font-black text-[#0d1633] tracking-tight leading-[1.13] text-[2.25rem] sm:text-5xl md:text-[3.4rem] lg:text-[4rem] text-balance">
+            {currentLang === 'en' && activeRotatingWords ? (
               <>
                 <span className="block">Stop Wasting Money</span>
                 <span className="block mt-1">on Empty Likes.</span>
                 <span className="block mt-1">
                   Get{' '}
                   <span className="relative inline-block text-orange-600">
-                    <span key={rotatingIndex} className="inline-block animate-fade-in font-black">
+                    <span
+                      key={`en-${rotatingIndex}`}
+                      className="inline-block animate-fade-in font-black"
+                    >
+                      {activeRotatingWords[rotatingIndex]}
+                    </span>
+                  </span>
+                </span>
+              </>
+            ) : currentLang === 'hi' && activeRotatingWords ? (
+              <>
+                <span className="block">डिजिटल मार्केटिंग से</span>
+                <span className="block mt-1">अपना बिज़नेस</span>
+                <span className="block mt-1">
+                  <span className="relative inline-block italic text-orange-600 pr-1">
+                    <span
+                      key={`hi-${rotatingIndex}`}
+                      className="inline-block animate-fade-in font-black"
+                    >
                       {activeRotatingWords[rotatingIndex]}
                     </span>
                   </span>{' '}
-                  Today.
+                  दें।
+                </span>
+              </>
+            ) : currentLang === 'raj' && activeRotatingWords ? (
+              <>
+                <span className="block">डिजिटल मार्केटिंग सूं</span>
+                <span className="block mt-1">आपणो बिजनेस</span>
+                <span className="block mt-1">
+                  <span className="relative inline-block italic text-orange-600 pr-1">
+                    <span
+                      key={`raj-${rotatingIndex}`}
+                      className="inline-block animate-fade-in font-black"
+                    >
+                      {activeRotatingWords[rotatingIndex]}
+                    </span>
+                  </span>{' '}
+                  बढ़ाओ।
                 </span>
               </>
             ) : (
               <>
-                <span className="block">{t.hero.headlineStart || 'डिजिटल मार्केटिंग से'}</span>
-                <span className="block mt-1">{t.hero.headlineHighlight || 'अपना बिज़नेस'}</span>
-                <span className="block mt-1">
-                  <span className="relative inline-block text-orange-600 pr-1">
-                    <span key={rotatingIndex} className="inline-block animate-fade-in font-black">
-                      {activeRotatingWords[rotatingIndex]}
-                    </span>
-                  </span>{' '}
-                  देें।
-                </span>
+                <span className="block">{t.hero.headlineStart}</span>
+                <span className="block mt-1 text-orange-600">{t.hero.headlineHighlight}</span>
+                <span className="block mt-1">{t.hero.headlineEnd}</span>
               </>
             )}
           </h1>
 
           {/* One-Line Promise */}
           <p className="mt-5 sm:mt-6 text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-lg">
-            {t.hero.subheadline ||
-              'SEO, Meta Ads, Social Media और तेज़ वेबसाइट की सही strategy से पाएं ज़्यादा Leads, ज़्यादा Sales और Real Business Growth.'}
+            {currentLang === 'hi'
+              ? 'SEO, Meta Ads, Social Media और तेज़ वेबसाइट की सही strategy से पाएं ज़्यादा Leads, ज़्यादा Sales और Real Business Growth.'
+              : t.hero.subheadline}
           </p>
 
           {/* Two Primary Action Buttons */}
@@ -195,7 +275,7 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
               className="inline-flex items-center justify-center gap-3 px-7 py-3.5 sm:py-4 rounded-full bg-gradient-to-b from-[#25D366] to-[#16a34a] hover:from-[#20c05c] hover:to-[#15803d] text-white text-base sm:text-lg font-extrabold shadow-lg shadow-emerald-600/25 transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
             >
               <WhatsAppIcon className="w-5 h-5" />
-              <span>WhatsApp पर बात करें</span>
+              <span>{t.hero.ctaSecondary}</span>
               <ChevronRight className="w-4 h-4 opacity-90" />
             </a>
 
