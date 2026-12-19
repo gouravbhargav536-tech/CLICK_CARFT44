@@ -1,238 +1,263 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, CheckCircle2, ChevronRight, Star } from 'lucide-react';
 import { TranslationSchema } from '../types';
+import { BOOKING_CONFIG } from '../config/bookingConfig';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import { HeroScene3D } from './HeroScene3D';
-import { FluidVideoBackground } from './FluidVideoBackground';
-import { MagneticButton } from './MagneticButton';
-import { AnimatedCounter } from './AnimatedCounter';
-import { TiltCard } from './TiltCard';
-import { GoogleRatingBadge } from './GoogleRatingBadge';
-import brandLogoImg from '../assets/images/brand_logo.png';
-import agencyHeroImg from '../assets/images/agency_hero_visual_1791314665991.jpg';
 
 interface HeroProps {
   t: TranslationSchema;
 }
 
-export const Hero: React.FC<HeroProps> = ({ t }) => {
-  // Kinetic dynamic rotating words for animated text
-  const [rotatingIndex, setRotatingIndex] = useState(0);
-  const rotatingWords = [
-    'Paying Customers',
-    'Verified Buyers',
-    'High-ROI Leads',
-    'Real Revenue',
-  ];
+const HERO_VIDEO_SRC = '/assets/aistudio/video__2__177e8b5a.mp4';
+const HERO_POSTER_SRC = '/assets/hero_glass_poster.jpg';
 
+export const Hero: React.FC<HeroProps> = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.matchMedia('(min-width: 768px)').matches;
+  });
+
+  // Mount the looping MP4 video ONLY on desktop/tablet (>=768px) so mobile stays ultra fast
   useEffect(() => {
-    const timer = setInterval(() => {
-      setRotatingIndex((prev) => (prev + 1) % rotatingWords.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, [rotatingWords.length]);
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = (e: MediaQueryListEvent | MediaQueryList) => setIsDesktop(e.matches);
+    update(mq);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', update);
+      return () => mq.removeEventListener('change', update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, []);
+
+  // Subtle GPU-only parallax & dynamic speed boost tied to scroll (desktop only)
+  useEffect(() => {
+    if (!isDesktop) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    let rafId = 0;
+    let lastScrollY = window.scrollY;
+    let settleTimer: number | undefined;
+
+    const applyScrollTransform = () => {
+      const heroEl = sectionRef.current;
+      if (!heroEl || !video) return;
+      const height = heroEl.offsetHeight || 720;
+      const y = Math.min(Math.max(window.scrollY, 0), height);
+      const progress = y / height;
+      // Start slightly scaled (1.12) from top-left to cleanly crop bottom-right corner mark
+      const scale = 1.12 + progress * 0.05;
+      const translateY = progress * 28;
+      video.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    };
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const delta = Math.abs(currentY - lastScrollY);
+      lastScrollY = currentY;
+
+      if (delta > 2 && video.readyState >= 2) {
+        const boost = Math.min(1.85, 1 + delta * 0.015);
+        video.playbackRate = boost;
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(applyScrollTransform);
+
+      if (settleTimer) window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        if (video) video.playbackRate = 1;
+      }, 160);
+    };
+
+    applyScrollTransform();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (settleTimer) window.clearTimeout(settleTimer);
+    };
+  }, [isDesktop]);
+
+  const waHref = `https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    'नमस्ते ClickCraft Team! मुझे अपने बिज़नेस के लिए Meta Ads और डिजिटल मार्केटिंग के बारे में बात करनी है।'
+  )}`;
+
+  const handleScrollToWork = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const target = document.getElementById('case-studies');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
-    <section id="hero" className="relative pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-28 overflow-hidden bg-white text-slate-950 border-b border-stone-200/80">
-      {/* 1. Fast Fluid Animated Video-Style Canvas Background */}
-      <FluidVideoBackground />
+    <section
+      ref={sectionRef}
+      id="hero"
+      className="relative min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-4.5rem)] w-full flex items-center overflow-hidden bg-[#fffdf9] text-slate-950 border-b border-orange-100/80"
+    >
+      {/* Background Layer: Video ONLY on Desktop (>=768px), crisp static poster image ONLY on Mobile */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {isDesktop ? (
+          <video
+            ref={videoRef}
+            src={HERO_VIDEO_SRC}
+            poster={HERO_POSTER_SRC}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover object-right-top origin-top-left will-change-transform"
+            style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
+          />
+        ) : (
+          <img
+            src={HERO_POSTER_SRC}
+            alt=""
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-right-bottom opacity-60"
+          />
+        )}
 
-      {/* 2. Interactive 3D Objects with Three.js (subtle depth layer) */}
-      <div className="opacity-65">
-        <HeroScene3D />
+        {/* Silky white-to-warm-cream left scrim ensuring crisp text legibility & smooth blend */}
+        <div
+          className="absolute inset-0 md:block hidden"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(255,253,249,0.98) 0%, rgba(255,250,243,0.94) 38%, rgba(255,248,238,0.42) 56%, rgba(255,255,255,0) 72%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 md:hidden block"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(255,253,249,0.95) 0%, rgba(255,250,243,0.88) 52%, rgba(255,246,235,0.72) 100%)',
+          }}
+        />
+        {/* Subtle bottom edge blend into pure white next section */}
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/40 to-transparent" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          {/* Left Column: Direct Match to Reference Design */}
-          <div className="lg:col-span-7 flex flex-col space-y-7">
-            {/* Top row: Brand Emblem Lockup + Google Certified Badge */}
-            <div className="flex flex-wrap items-center gap-3 select-none">
-              <div className="flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-2xl bg-white border-2 border-black p-2 flex items-center justify-center shadow-md shadow-stone-200/80 shrink-0">
-                  <img
-                    src={brandLogoImg}
-                    alt="ClickCraft Digital Agency Logo"
-                    className="w-full h-full object-contain rounded-lg"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.src = '/brand_logo.png';
-                    }}
-                  />
-                </div>
-                <span className="font-display font-black text-3xl sm:text-4xl tracking-tight text-black">
-                  ClickCraft
-                </span>
+      {/* Main Content Container */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-12 sm:py-16 lg:py-20">
+        <div className="max-w-xl lg:max-w-[54%] flex flex-col">
+          {/* Quiet unboxed kicker */}
+          <p className="text-xs sm:text-[13px] font-bold tracking-wide text-orange-600 mb-4 sm:mb-5">
+            ClickCraft Digital Growth Partner · Jhunjhunu &amp; Pan-India
+          </p>
+
+          {/* Big Bold Hindi Headline matching uploaded visual composition */}
+          <h1 className="font-display font-black text-[#0d1633] tracking-tight leading-[1.13] text-[2.35rem] sm:text-5xl md:text-[3.4rem] lg:text-[4rem] text-balance">
+            <span className="block">डिजिटल मार्केटिंग से</span>
+            <span className="block mt-1">अपना बिज़नेस</span>
+            <span className="block mt-1">
+              <span className="italic font-black text-orange-600 pr-1">Growth</span> दें।
+            </span>
+          </h1>
+
+          {/* One-Line Promise */}
+          <p className="mt-5 sm:mt-6 text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-lg">
+            SEO, Meta Ads, Social Media और तेज़ वेबसाइट की सही strategy से पाएं ज़्यादा Leads, ज़्यादा Sales और Real Business Growth.
+          </p>
+
+          {/* Two Primary Action Buttons */}
+          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp पर बात करें (+91 9376124893)"
+              className="inline-flex items-center justify-center gap-3 px-7 py-3.5 sm:py-4 rounded-full bg-gradient-to-b from-[#25D366] to-[#16a34a] hover:from-[#20c05c] hover:to-[#15803d] text-white text-base sm:text-lg font-extrabold shadow-lg shadow-emerald-600/25 transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
+            >
+              <WhatsAppIcon className="w-5 h-5" />
+              <span>WhatsApp पर बात करें</span>
+              <ChevronRight className="w-4 h-4 opacity-90" />
+            </a>
+
+            <a
+              href="#case-studies"
+              onClick={handleScrollToWork}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 rounded-full bg-white/95 hover:bg-orange-50 text-slate-900 border border-orange-200 hover:border-orange-400 text-sm sm:text-base font-bold transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
+            >
+              <span>हमारा काम देखें</span>
+              <ArrowRight className="w-4 h-4 text-orange-600" />
+            </a>
+          </div>
+
+          {/* Crisp Checkmark Trust Strip */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-[13px] font-semibold text-slate-700">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Free Consultation</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Fast Response</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Result-Driven Strategy</span>
+            </span>
+          </div>
+
+          {/* Bottom Editorial Metrics Strip (Matches mockup cleanly with hairline dividers) */}
+          <div className="mt-10 sm:mt-14 pt-6 border-t border-orange-200/60 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-0.5 text-orange-500" aria-label="5 star rating">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="w-3.5 h-3.5 fill-orange-500" />
+                ))}
               </div>
-
-              {/* Official Google Partner Badge */}
-              <div className="ml-auto hidden sm:block">
-                <GoogleRatingBadge variant="partner" />
-              </div>
-            </div>
-
-            {/* Offer Notice Badge */}
-            <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#FEE2CD] border border-[#FDBA74] text-black text-xs sm:text-[13px] font-extrabold tracking-wider w-fit shadow-sm">
-              <span className="text-base leading-none" role="img" aria-label="flame">🔥</span>
-              <span>{t.hero.offerBadge}</span>
-            </div>
-
-            {/* Main Headline (Supports all 15 languages + Kinetic English effect) */}
-            <div className="space-y-1">
-              {t.hero.headlineHighlight === 'Get Real Paying Customers' ? (
-                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-display font-black tracking-tight text-black leading-[1.08] text-balance">
-                  <span className="block">Stop Wasting Money</span>
-                  <span className="block">on Empty Likes.</span>
-                  <span className="block">
-                    Get Real{' '}
-                    <span className="relative inline-block text-black font-black">
-                      {/* Kinetic Animated Rotating Text */}
-                      <span
-                        key={rotatingIndex}
-                        className="inline-block transition-all duration-500 transform animate-fade-in text-black"
-                      >
-                        {rotatingWords[rotatingIndex]}
-                      </span>
-                      {/* Hand-drawn organic highlighter brush stroke underline underneath keyword */}
-                      <svg
-                        className="absolute -bottom-2.5 left-0 w-full h-3.5 text-orange-500 overflow-visible pointer-events-none"
-                        viewBox="0 0 200 14"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M2 9C55 3.5 150 2.5 198 8C140 11.5 60 12.5 10 11"
-                          stroke="#F97316"
-                          strokeWidth="5.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="animate-pulse"
-                        />
-                      </svg>
-                    </span>
-                  </span>
-                  <span className="block text-black">Through Targeted Ads.</span>
-                </h1>
-              ) : (
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-black tracking-tight text-black leading-[1.15] text-balance">
-                  <span className="block">{t.hero.headlineStart}</span>
-                  <span className="relative inline-block text-orange-600 font-black my-1">
-                    {t.hero.headlineHighlight}
-                  </span>{' '}
-                  <span className="block text-black">{t.hero.headlineEnd}</span>
-                </h1>
-              )}
-            </div>
-
-            {/* Subheadline matching reference design */}
-            <p className="text-lg sm:text-xl text-slate-800 font-medium leading-relaxed max-w-xl">
-              {t.hero.subheadline}
-            </p>
-
-            {/* CTA Action Buttons matching reference pill button */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
-              {/* Primary Bold Black Pill Button (Direct match to reference design) */}
-              <MagneticButton href="#contact" className="w-full sm:w-auto">
-                <span className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4.5 text-base sm:text-lg font-black text-white bg-black hover:bg-slate-900 rounded-full shadow-2xl shadow-slate-900/30 transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer">
-                  <span>{t.hero.ctaPrimary}</span>
-                  <ArrowRight className="w-4 h-4 text-orange-400" />
-                </span>
-              </MagneticButton>
-
-              {/* Secondary Real WhatsApp Pill Button */}
-              <MagneticButton
-                href="https://wa.me/919376124893?text=Hi%20ClickCraft%20Team,%20I%20am%20interested%20in%20scaling%20my%20business%20with%20Meta%20Ads."
-                className="w-full sm:w-auto"
-              >
-                <span className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4.5 text-base font-bold text-slate-950 bg-white hover:bg-stone-50 border-2 border-stone-300 rounded-full transition-all shadow-md group">
-                  <div className="w-5 h-5 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <WhatsAppIcon size={18} colored={true} />
-                  </div>
-                  <span>{t.hero.ctaSecondary}</span>
-                </span>
-              </MagneticButton>
-            </div>
-
-            {/* Google Rating Badge prominently visible on Netlify */}
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <GoogleRatingBadge variant="full" />
-              <p className="text-xs text-slate-500 font-semibold tracking-wide">
-                {t.hero.guaranteeText}
+              <p className="text-xs font-extrabold text-slate-900 leading-tight">
+                Trusted Across India
+              </p>
+              <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                +91 9376124893
               </p>
             </div>
-          </div>
 
-          {/* Right Column: Visual Anchor with 3D Tilt Card (100% visible on Netlify) */}
-          <div className="lg:col-span-5 relative">
-            <TiltCard glowColor="rgba(249, 115, 22, 0.25)">
-              <div className="relative rounded-3xl overflow-hidden border-2 border-black/10 bg-white shadow-2xl shadow-stone-300/40 group">
-                {/* Media Container with imported image asset */}
-                <div className="relative aspect-[16/10] max-h-[340px] sm:max-h-[380px] w-full bg-stone-100 overflow-hidden">
-                  <img
-                    src={agencyHeroImg}
-                    alt="ClickCraft Digital Agency live Meta ads performance workspace"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (target.src !== '/images/agency_hero_visual_1791314665991.jpg') {
-                        target.src = '/images/agency_hero_visual_1791314665991.jpg';
-                      }
-                    }}
-                  />
+            <div className="h-9 w-px bg-orange-200/80 hidden sm:block" aria-hidden="true" />
 
-                  {/* Contrast scrim */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+            <div>
+              <p className="text-xl sm:text-2xl font-display font-black text-[#0d1633] leading-none tabular-nums">
+                10x
+              </p>
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1">
+                More Leads
+              </p>
+            </div>
 
-                  {/* Floating Live Metric Snippet */}
-                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-stone-200 rounded-2xl p-3.5 flex items-center justify-between shadow-xl text-slate-900">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-center text-emerald-600">
-                        <CheckCircle2 className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">Meta Ads Performance</p>
-                        <p className="text-[11px] text-slate-500">Jhunjhunu · Pan-India · Global</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-base font-extrabold text-emerald-600 tabular-nums">+240%</span>
-                      <p className="text-[10px] text-slate-500 font-semibold">Verified Leads</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </TiltCard>
-          </div>
-        </div>
+            <div className="h-9 w-px bg-orange-200/80 hidden sm:block" aria-hidden="true" />
 
-        {/* Quantified Performance Metrics Bar with Animated Counters */}
-        <div className="mt-10 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 p-4 sm:p-6 rounded-3xl bg-white border-2 border-stone-200/90 shadow-xl">
-          <div className="border-r border-b lg:border-b-0 border-stone-200 pr-3 pb-3 lg:pb-0 lg:pr-4">
-            <p className="text-xl sm:text-3xl font-display font-black text-black">
-              <AnimatedCounter value={t.hero.stats.reach} />
-            </p>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.reachLabel}</p>
-          </div>
+            <div>
+              <p className="text-xl sm:text-2xl font-display font-black text-[#0d1633] leading-none tabular-nums">
+                3x
+              </p>
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1">
+                ROI Growth
+              </p>
+            </div>
 
-          <div className="border-b lg:border-b-0 lg:border-r border-stone-200 pb-3 lg:pb-0 lg:pr-4">
-            <p className="text-xl sm:text-3xl font-display font-black text-orange-600">
-              <AnimatedCounter value={t.hero.stats.roas} />
-            </p>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.roasLabel}</p>
-          </div>
+            <div className="h-9 w-px bg-orange-200/80 hidden sm:block" aria-hidden="true" />
 
-          <div className="border-r lg:border-r border-stone-200 pr-3 lg:pr-4 pt-1 lg:pt-0">
-            <p className="text-xl sm:text-3xl font-display font-black text-blue-700">
-              <AnimatedCounter value={t.hero.stats.clients} />
-            </p>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.clientsLabel}</p>
-          </div>
-
-          <div className="pt-1 lg:pt-0">
-            <p className="text-xl sm:text-3xl font-display font-black text-emerald-600">
-              <AnimatedCounter value={t.hero.stats.satisfaction} />
-            </p>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">{t.hero.stats.satisfactionLabel}</p>
+            <div>
+              <p className="text-xl sm:text-2xl font-display font-black text-[#0d1633] leading-none tabular-nums">
+                100%
+              </p>
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1">
+                Transparent Reporting
+              </p>
+            </div>
           </div>
         </div>
       </div>

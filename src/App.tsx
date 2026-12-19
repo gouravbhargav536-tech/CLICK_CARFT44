@@ -28,7 +28,6 @@ import { NetlifyDeployGuideModal } from './components/NetlifyDeployGuideModal';
 import { BookingModal } from './components/BookingModal';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
-import { LoaderScreen } from './components/LoaderScreen';
 import { ServicesPage } from './pages/ServicesPage';
 import { WhyUsPage } from './pages/WhyUsPage';
 import { AboutPage } from './pages/AboutPage';
@@ -55,7 +54,6 @@ export default function App() {
 
   const [preselectedService, setPreselectedService] = useState<string>('Boost Your Contact');
   const [isDeployModalOpen, setIsDeployModalOpen] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
 
   // Booking Modal & Currency Toggle State (INR / GBP)
   const [currency, setCurrency] = useState<CurrencyCode>('INR');
@@ -335,10 +333,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-orange-500 selection:text-white relative overflow-x-clip">
-      {/* 1. Fast Preloader Screen on White */}
-      {!isLoaded && <LoaderScreen onLoaded={() => setIsLoaded(true)} />}
-
-      {/* 2. Top Scroll Progress Bar */}
+      {/* 1. Top Scroll Progress Bar */}
       <ScrollProgressBar />
 
       {/* 3. Custom Magnetic Cursor */}
