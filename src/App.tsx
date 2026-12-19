@@ -284,7 +284,7 @@ export default function App() {
     return (
       <>
         {/* 1. Hero Section matching reference image */}
-        <Hero t={t} />
+        <Hero t={t} currentLang={currentLang} />
 
         {/* 1.5 Featured Growth Packages */}
         <DiwaliSpecialSection t={t} onBookService={handleOpenBookingModal} />

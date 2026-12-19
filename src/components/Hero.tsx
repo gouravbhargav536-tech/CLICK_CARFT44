@@ -1,40 +1,43 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Star } from 'lucide-react';
-import { TranslationSchema } from '../types';
+import { TranslationSchema, LanguageCode } from '../types';
 import { BOOKING_CONFIG } from '../config/bookingConfig';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface HeroProps {
   t: TranslationSchema;
+  currentLang?: LanguageCode;
 }
 
 const HERO_VIDEO_SRC = '/assets/aistudio/video__2__177e8b5a.mp4';
 const HERO_POSTER_SRC = '/assets/hero_glass_poster.jpg';
 
-export const Hero: React.FC<HeroProps> = () => {
+export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return window.matchMedia('(min-width: 768px)').matches;
-  });
 
-  // Mount the looping MP4 video ONLY on desktop/tablet (>=768px) so mobile stays ultra fast
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
-    const update = (e: MediaQueryListEvent | MediaQueryList) => setIsDesktop(e.matches);
-    update(mq);
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', update);
-      return () => mq.removeEventListener('change', update);
-    }
-    mq.addListener(update);
-    return () => mq.removeListener(update);
-  }, []);
+  // Kinetic rotating words for the headline highlight
+  const [rotatingIndex, setRotatingIndex] = useState(0);
 
-  // Subtle GPU-only parallax & dynamic speed boost tied to scroll (desktop only)
+  const rotatingWordsMap: Record<string, string[]> = {
+    en: ['Paying Customers', 'Verified Buyers', 'High-ROI Leads', 'Real Revenue'],
+    hi: ['Growth', 'बिक्री', 'मुनाफ़ा', 'लीड्स'],
+    raj: ['Growth', 'बिक्री', 'मुनाफ़ा', 'फायदो'],
+    default: ['Growth', 'Sales', 'Leads', 'Revenue'],
+  };
+
+  const activeRotatingWords = rotatingWordsMap[currentLang] || rotatingWordsMap['hi'];
+
   useEffect(() => {
-    if (!isDesktop) return;
+    const timer = setInterval(() => {
+      setRotatingIndex((prev) => (prev + 1) % activeRotatingWords.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [activeRotatingWords.length]);
+
+  // Subtle GPU-only parallax & dynamic speed boost tied to scroll
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const video = videoRef.current;
@@ -50,7 +53,6 @@ export const Hero: React.FC<HeroProps> = () => {
       const height = heroEl.offsetHeight || 720;
       const y = Math.min(Math.max(window.scrollY, 0), height);
       const progress = y / height;
-      // Start slightly scaled (1.12) from top-left to cleanly crop bottom-right corner mark
       const scale = 1.12 + progress * 0.05;
       const translateY = progress * 28;
       video.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
@@ -83,7 +85,7 @@ export const Hero: React.FC<HeroProps> = () => {
       if (rafId) cancelAnimationFrame(rafId);
       if (settleTimer) window.clearTimeout(settleTimer);
     };
-  }, [isDesktop]);
+  }, []);
 
   const waHref = `https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(
     'नमस्ते ClickCraft Team! मुझे अपने बिज़नेस के लिए Meta Ads और डिजिटल मार्केटिंग के बारे में बात करनी है।'
@@ -103,31 +105,20 @@ export const Hero: React.FC<HeroProps> = () => {
       id="hero"
       className="relative min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-4.5rem)] w-full flex items-center overflow-hidden bg-[#fffdf9] text-slate-950 border-b border-orange-100/80"
     >
-      {/* Background Layer: Video ONLY on Desktop (>=768px), crisp static poster image ONLY on Mobile */}
+      {/* Background Layer: Seamless 3D Glass Animation Video playing on BOTH Mobile and Desktop */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        {isDesktop ? (
-          <video
-            ref={videoRef}
-            src={HERO_VIDEO_SRC}
-            poster={HERO_POSTER_SRC}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className="w-full h-full object-cover object-right-top origin-top-left will-change-transform"
-            style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
-          />
-        ) : (
-          <img
-            src={HERO_POSTER_SRC}
-            alt=""
-            loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-right-bottom opacity-60"
-          />
-        )}
+        <video
+          ref={videoRef}
+          src={HERO_VIDEO_SRC}
+          poster={HERO_POSTER_SRC}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="w-full h-full object-cover object-right-top origin-top-left will-change-transform opacity-85 sm:opacity-100"
+          style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
+        />
 
         {/* Silky white-to-warm-cream left scrim ensuring crisp text legibility & smooth blend */}
         <div
@@ -141,7 +132,7 @@ export const Hero: React.FC<HeroProps> = () => {
           className="absolute inset-0 md:hidden block"
           style={{
             background:
-              'linear-gradient(180deg, rgba(255,253,249,0.95) 0%, rgba(255,250,243,0.88) 52%, rgba(255,246,235,0.72) 100%)',
+              'linear-gradient(180deg, rgba(255,253,249,0.96) 0%, rgba(255,250,243,0.90) 55%, rgba(255,246,235,0.78) 100%)',
           }}
         />
         {/* Subtle bottom edge blend into pure white next section */}
@@ -156,18 +147,42 @@ export const Hero: React.FC<HeroProps> = () => {
             ClickCraft Digital Growth Partner · Jhunjhunu &amp; Pan-India
           </p>
 
-          {/* Big Bold Hindi Headline matching uploaded visual composition */}
+          {/* Big Bold Headline with Dynamic Rotating Keyword ("Growth" / "बिक्री" / "मुनाफ़ा") */}
           <h1 className="font-display font-black text-[#0d1633] tracking-tight leading-[1.13] text-[2.35rem] sm:text-5xl md:text-[3.4rem] lg:text-[4rem] text-balance">
-            <span className="block">डिजिटल मार्केटिंग से</span>
-            <span className="block mt-1">अपना बिज़नेस</span>
-            <span className="block mt-1">
-              <span className="italic font-black text-orange-600 pr-1">Growth</span> दें।
-            </span>
+            {currentLang === 'en' ? (
+              <>
+                <span className="block">Stop Wasting Money</span>
+                <span className="block mt-1">on Empty Likes.</span>
+                <span className="block mt-1">
+                  Get{' '}
+                  <span className="relative inline-block text-orange-600">
+                    <span key={rotatingIndex} className="inline-block animate-fade-in font-black">
+                      {activeRotatingWords[rotatingIndex]}
+                    </span>
+                  </span>{' '}
+                  Today.
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="block">{t.hero.headlineStart || 'डिजिटल मार्केटिंग से'}</span>
+                <span className="block mt-1">{t.hero.headlineHighlight || 'अपना बिज़नेस'}</span>
+                <span className="block mt-1">
+                  <span className="relative inline-block text-orange-600 pr-1">
+                    <span key={rotatingIndex} className="inline-block animate-fade-in font-black">
+                      {activeRotatingWords[rotatingIndex]}
+                    </span>
+                  </span>{' '}
+                  देें।
+                </span>
+              </>
+            )}
           </h1>
 
           {/* One-Line Promise */}
           <p className="mt-5 sm:mt-6 text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-lg">
-            SEO, Meta Ads, Social Media और तेज़ वेबसाइट की सही strategy से पाएं ज़्यादा Leads, ज़्यादा Sales और Real Business Growth.
+            {t.hero.subheadline ||
+              'SEO, Meta Ads, Social Media और तेज़ वेबसाइट की सही strategy से पाएं ज़्यादा Leads, ज़्यादा Sales और Real Business Growth.'}
           </p>
 
           {/* Two Primary Action Buttons */}
@@ -210,7 +225,7 @@ export const Hero: React.FC<HeroProps> = () => {
             </span>
           </div>
 
-          {/* Bottom Editorial Metrics Strip (Matches mockup cleanly with hairline dividers) */}
+          {/* Bottom Editorial Metrics Strip */}
           <div className="mt-10 sm:mt-14 pt-6 border-t border-orange-200/60 flex flex-wrap items-center gap-x-7 gap-y-4">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-0.5 text-orange-500" aria-label="5 star rating">
