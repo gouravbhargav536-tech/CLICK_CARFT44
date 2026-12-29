@@ -9,12 +9,12 @@ interface FloatingActionsProps {
 
 export const FloatingActions: React.FC<FloatingActionsProps> = ({ t }) => {
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 pointer-events-none">
+    <div className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2 sm:gap-3 pointer-events-none">
       {/* Click to Call Button */}
       <a
         href="tel:+919376124893"
         aria-label={t.floating.callDirect}
-        className="pointer-events-auto group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-stone-50 text-slate-900 border-2 border-stone-300 shadow-xl backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+        className="pointer-events-auto group flex items-center justify-center sm:gap-2.5 w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full bg-white hover:bg-stone-50 text-slate-900 border border-stone-300 shadow-lg backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
       >
         <div className="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
           <Phone className="w-4 h-4" />
@@ -30,16 +30,13 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ t }) => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.floating.chatWhatsApp}
-        className="pointer-events-auto group relative flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-xl transition-all hover:scale-105 active:scale-95"
+        className="pointer-events-auto group relative flex items-center justify-center sm:gap-2.5 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
       >
-        {/* Soft pulse glow */}
-        <span className="absolute -inset-1 rounded-full bg-[#25D366] opacity-40 blur-sm group-hover:opacity-75 transition animate-soft-pulse" />
-
-        <div className="relative w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-inner">
-          <WhatsAppIcon size={20} colored={true} />
+        <div className="relative w-8 h-8 rounded-full bg-white flex items-center justify-center">
+          <WhatsAppIcon size={19} colored={true} />
         </div>
 
-        <span className="relative hidden sm:inline text-xs font-black text-white tracking-wide pr-1 drop-shadow-sm">
+        <span className="relative hidden sm:inline text-xs font-black text-white tracking-wide pr-1">
           {t.floating.chatWhatsApp}
         </span>
       </a>

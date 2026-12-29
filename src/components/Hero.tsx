@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Star } from 'lucide-react';
 import { TranslationSchema, LanguageCode } from '../types';
 import { BOOKING_CONFIG } from '../config/bookingConfig';
@@ -9,10 +9,8 @@ interface HeroProps {
   currentLang?: LanguageCode;
 }
 
-const HERO_VIDEOS = [
-  '/assets/aistudio/video__2__177e8b5a.mp4',
-  '/assets/aistudio/video__4__198f7ed8.mp4',
-];
+// Combined, audio-free, watermark-cropped seamless loop (video__4 + video__2, 1.2 MB total, 15.4s)
+const HERO_LOOP_VIDEO = '/assets/hero_loop.mp4';
 const HERO_POSTER_SRC = '/assets/hero_glass_poster.jpg';
 
 const ROTATING_WORDS_MAP: Partial<Record<LanguageCode, string[]>> = {
@@ -21,13 +19,36 @@ const ROTATING_WORDS_MAP: Partial<Record<LanguageCode, string[]>> = {
   raj: ['Growth', 'बिक्री', 'मुनाफ़ो', 'फायदो'],
 };
 
+const SECONDARY_CTA_LABELS: Partial<Record<LanguageCode, string>> = {
+  en: 'See Our Work',
+  hi: 'हमारा काम देखें',
+  raj: 'म्हारो काम देखो',
+};
+
 export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [rotatingIndex, setRotatingIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.matchMedia('(min-width: 768px)').matches;
+  });
 
   const activeRotatingWords = ROTATING_WORDS_MAP[currentLang];
+  const secondaryCtaLabel = SECONDARY_CTA_LABELS[currentLang] || 'See Our Work';
+
+  // Track viewport so desktop gets full-bleed background video and mobile gets crisp 16:9 showcase card
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = (e: MediaQueryListEvent | MediaQueryList) => setIsDesktop(e.matches);
+    update(mq);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', update);
+      return () => mq.removeEventListener('change', update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, []);
 
   // Reset keyword index smoothly when language changes
   useEffect(() => {
@@ -43,42 +64,49 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
     return () => clearInterval(timer);
   }, [activeRotatingWords]);
 
-  // Switch seamlessly between both uploaded 3D glass videos on end
-  const handleVideoEnded = useCallback((index: number) => {
-    const nextIndex = (index + 1) % HERO_VIDEOS.length;
-    setActiveVideoIndex(nextIndex);
-    const nextVideo = videoRefs.current[nextIndex];
-    if (nextVideo) {
-      try {
-        nextVideo.currentTime = 0;
-        const playPromise = nextVideo.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            // Autoplay guard fallback
-          });
-        }
-      } catch {
-        // Safe fallback
+  // Guarantee continuous autoplay across desktop & mobile (including after viewport switch or tab resume)
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const tryPlay = () => {
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Graceful fallback leaves crisp poster visible if battery saver blocks autoplay
+        });
       }
-    }
-  }, []);
+    };
 
-  // Ensure active video starts playing reliably on mobile & desktop
-  useEffect(() => {
-    const activeVideo = videoRefs.current[activeVideoIndex];
-    if (!activeVideo) return;
-    const playPromise = activeVideo.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Mobile power-saver autoplay fallback keeps poster visible cleanly
-      });
-    }
-  }, [activeVideoIndex]);
+    tryPlay();
 
-  // Subtle GPU-only parallax & dynamic speed boost tied to scroll
+    const handleVisibility = () => {
+      if (!document.hidden) tryPlay();
+    };
+    const handleCanPlay = () => {
+      if (video.paused) tryPlay();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    video.addEventListener('canplay', handleCanPlay);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      video.removeEventListener('canplay', handleCanPlay);
+    };
+  }, [isDesktop]);
+
+  // Subtle GPU-only parallax & dynamic speed feel tied to scroll on desktop
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!isDesktop) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const video = videoRef.current;
+    if (!video) return;
 
     let rafId = 0;
     let lastScrollY = window.scrollY;
@@ -86,16 +114,13 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
 
     const applyScrollTransform = () => {
       const heroEl = sectionRef.current;
-      if (!heroEl) return;
+      if (!heroEl || !video) return;
       const height = heroEl.offsetHeight || 720;
       const y = Math.min(Math.max(window.scrollY, 0), height);
       const progress = y / height;
-      const scale = 1.12 + progress * 0.05;
-      const translateY = progress * 28;
-      const transformValue = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-      videoRefs.current.forEach((vid) => {
-        if (vid) vid.style.transform = transformValue;
-      });
+      const scale = 1.0 + progress * 0.05;
+      const translateY = progress * 24;
+      video.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
     };
 
     const onScroll = () => {
@@ -103,9 +128,8 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
       const delta = Math.abs(currentY - lastScrollY);
       lastScrollY = currentY;
 
-      const activeVid = videoRefs.current[activeVideoIndex];
-      if (delta > 2 && activeVid && activeVid.readyState >= 2) {
-        activeVid.playbackRate = Math.min(1.85, 1 + delta * 0.015);
+      if (delta > 2 && video.readyState >= 2) {
+        video.playbackRate = Math.min(1.8, 1 + delta * 0.015);
       }
 
       if (rafId) cancelAnimationFrame(rafId);
@@ -113,10 +137,8 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
 
       if (settleTimer) window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(() => {
-        videoRefs.current.forEach((vid) => {
-          if (vid) vid.playbackRate = 1;
-        });
-      }, 160);
+        if (video) video.playbackRate = 1;
+      }, 180);
     };
 
     applyScrollTransform();
@@ -127,7 +149,7 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
       if (rafId) cancelAnimationFrame(rafId);
       if (settleTimer) window.clearTimeout(settleTimer);
     };
-  }, [activeVideoIndex]);
+  }, [isDesktop]);
 
   const waHref = `https://wa.me/${BOOKING_CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(
     'नमस्ते ClickCraft Team! मुझे अपने बिज़नेस के लिए Meta Ads और डिजिटल मार्केटिंग के बारे में बात करनी है।'
@@ -145,62 +167,58 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-4.5rem)] w-full flex items-center overflow-hidden bg-[#fffdf9] text-slate-950 border-b border-orange-100/80"
+      className="relative md:min-h-[calc(100svh-4.5rem)] w-full flex flex-col justify-center overflow-hidden bg-[#fffdf9] text-slate-950 border-b border-orange-100/80"
     >
-      {/* Background Layer: Seamless Dual-Video Playlist (video__2 + video__4) on BOTH Mobile & Desktop */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        {HERO_VIDEOS.map((src, idx) => {
-          const isActive = activeVideoIndex === idx;
-          return (
-            <video
-              key={src}
-              ref={(el) => {
-                videoRefs.current[idx] = el;
-              }}
-              src={src}
-              poster={idx === 0 ? HERO_POSTER_SRC : undefined}
-              autoPlay={idx === 0}
-              muted
-              playsInline
-              preload={idx === 0 ? 'auto' : 'metadata'}
-              onEnded={() => handleVideoEnded(idx)}
-              className={`absolute inset-0 w-full h-full object-cover object-right-top origin-top-left will-change-transform transition-opacity duration-700 ${
-                isActive ? 'opacity-85 sm:opacity-100' : 'opacity-0'
-              }`}
-              style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
-            />
-          );
-        })}
+      {/* Desktop Full-Bleed Animated 3D Glass Video Background (>=768px) */}
+      {isDesktop && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <video
+            key="desktop-hero-loop"
+            ref={videoRef}
+            src={HERO_LOOP_VIDEO}
+            poster={HERO_POSTER_SRC}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover object-right will-change-transform"
+          />
 
-        {/* Silky white-to-warm-cream left scrim ensuring crisp text legibility & smooth blend */}
+          {/* Silky left-side white-to-cream scrim: keeps text sharp while right 3D glass stays 100% vibrant */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(255,253,249,0.96) 0%, rgba(255,250,243,0.88) 36%, rgba(255,248,238,0.22) 52%, rgba(255,255,255,0) 64%)',
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/30 to-transparent" />
+        </div>
+      )}
+
+      {/* Subtle warm ambient background gradient on mobile */}
+      {!isDesktop && (
         <div
-          className="absolute inset-0 md:block hidden"
+          className="absolute inset-0 pointer-events-none"
+          aria-hidden="true"
           style={{
             background:
-              'linear-gradient(90deg, rgba(255,253,249,0.98) 0%, rgba(255,250,243,0.94) 38%, rgba(255,248,238,0.42) 56%, rgba(255,255,255,0) 72%)',
+              'linear-gradient(180deg, #fffdf9 0%, #fff8f0 58%, #ffffff 100%)',
           }}
         />
-        <div
-          className="absolute inset-0 md:hidden block"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(255,253,249,0.95) 0%, rgba(255,250,243,0.88) 55%, rgba(255,246,235,0.74) 100%)',
-          }}
-        />
-        {/* Subtle bottom edge blend into pure white next section */}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/40 to-transparent" />
-      </div>
+      )}
 
       {/* Main Content Container */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-12 sm:py-16 lg:py-20">
-        <div className="max-w-xl lg:max-w-[54%] flex flex-col">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-8 pb-10 sm:py-16 lg:py-20">
+        <div className="max-w-xl md:max-w-[54%] flex flex-col">
           {/* Quiet unboxed kicker */}
-          <p className="text-xs sm:text-[13px] font-bold tracking-wide text-orange-600 mb-4 sm:mb-5">
+          <p className="text-xs sm:text-[13px] font-bold tracking-wide text-orange-600 mb-3 sm:mb-5">
             ClickCraft Digital Growth Partner · Jhunjhunu &amp; Pan-India
           </p>
 
-          {/* Big Bold Headline with Dynamic Rotating Keyword & clean 15-language support */}
-          <h1 className="font-display font-black text-[#0d1633] tracking-tight leading-[1.13] text-[2.25rem] sm:text-5xl md:text-[3.4rem] lg:text-[4rem] text-balance">
+          {/* Big Bold Headline with Dynamic Rotating Keyword */}
+          <h1 className="font-display font-black text-[#0d1633] tracking-tight leading-[1.13] text-[2.05rem] sm:text-5xl md:text-[3.4rem] lg:text-[4rem] text-balance">
             {currentLang === 'en' && activeRotatingWords ? (
               <>
                 <span className="block">Stop Wasting Money</span>
@@ -259,22 +277,22 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
           </h1>
 
           {/* One-Line Promise */}
-          <p className="mt-5 sm:mt-6 text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-lg">
+          <p className="mt-4 sm:mt-6 text-[15px] sm:text-lg text-slate-700 font-medium leading-relaxed max-w-lg">
             {currentLang === 'hi'
               ? 'SEO, Meta Ads, Social Media और तेज़ वेबसाइट की सही strategy से पाएं ज़्यादा Leads, ज़्यादा Sales और Real Business Growth.'
               : t.hero.subheadline}
           </p>
 
           {/* Two Primary Action Buttons */}
-          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+          <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp पर बात करें (+91 9376124893)"
-              className="inline-flex items-center justify-center gap-3 px-7 py-3.5 sm:py-4 rounded-full bg-gradient-to-b from-[#25D366] to-[#16a34a] hover:from-[#20c05c] hover:to-[#15803d] text-white text-base sm:text-lg font-extrabold shadow-lg shadow-emerald-600/25 transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-gradient-to-b from-[#25D366] to-[#16a34a] hover:from-[#20c05c] hover:to-[#15803d] text-white text-[15px] sm:text-lg font-extrabold shadow-lg shadow-emerald-600/25 transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
             >
-              <WhatsAppIcon className="w-5 h-5" />
+              <WhatsAppIcon className="w-5 h-5" colored={false} />
               <span>{t.hero.ctaSecondary}</span>
               <ChevronRight className="w-4 h-4 opacity-90" />
             </a>
@@ -282,15 +300,33 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
             <a
               href="#case-studies"
               onClick={handleScrollToWork}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 rounded-full bg-white/95 hover:bg-orange-50 text-slate-900 border border-orange-200 hover:border-orange-400 text-sm sm:text-base font-bold transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-4 rounded-full bg-white hover:bg-orange-50 text-slate-900 border border-orange-200 hover:border-orange-400 text-sm sm:text-base font-bold transition-all duration-150 active:scale-[0.98] whitespace-nowrap"
             >
-              <span>हमारा काम देखें</span>
+              <span>{secondaryCtaLabel}</span>
               <ArrowRight className="w-4 h-4 text-orange-600" />
             </a>
           </div>
 
+          {/* Mobile Crisp 16:9 Live Video Showcase Card (<768px) */}
+          {!isDesktop && (
+            <div className="mt-7 w-full rounded-2xl overflow-hidden border border-orange-200/70 bg-[#fff8f0] shadow-md shadow-orange-200/40 relative aspect-[16/9]">
+              <video
+                key="mobile-hero-loop"
+                ref={videoRef}
+                src={HERO_LOOP_VIDEO}
+                poster={HERO_POSTER_SRC}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+          )}
+
           {/* Crisp Checkmark Trust Strip */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-[13px] font-semibold text-slate-700">
+          <div className="mt-6 sm:mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-[13px] font-semibold text-slate-700">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Free Consultation</span>
@@ -306,7 +342,7 @@ export const Hero: React.FC<HeroProps> = ({ t, currentLang = 'en' }) => {
           </div>
 
           {/* Bottom Editorial Metrics Strip */}
-          <div className="mt-10 sm:mt-14 pt-6 border-t border-orange-200/60 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <div className="mt-8 sm:mt-14 pt-6 border-t border-orange-200/60 flex flex-wrap items-center gap-x-6 sm:gap-x-7 gap-y-4">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-0.5 text-orange-500" aria-label="5 star rating">
                 {Array.from({ length: 5 }).map((_, i) => (
